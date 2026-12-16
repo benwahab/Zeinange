@@ -128,9 +128,7 @@ Intégrer ce service au catalogue et au système opérationnel. Prévoir :
 
 Les adresses, horaires d’absence et consignes de sécurité sont des informations particulièrement sensibles. Les protéger par des contrôles d’accès stricts, les limiter aux personnes qui en ont besoin et ne jamais les publier dans le catalogue public ni les exposer à d’autres clients ou intervenants.
 
-Ne pas supposer que les agents sont armés, disposent de pouvoirs particuliers ou peuvent exercer une activité réglementée. Avant toute commercialisation ou activation, vérifier les autorisations, obligations légales, qualifications, assurances et règles applicables au Niger. Prévoir un statut de service désactivé tant que les validations administratives requises ne sont pas obtenues.
-
-Mise en œuvre (révision 2.2) : la catégorie et la prestation sont enregistrées et actives dans le catalogue, mais la prestation porte `requires_regulatory_approval = 1` et n’est publiée ni commandable tant que le paramètre unique `security_service_enabled` vaut `false`. Une seule décision d’administration suffit à ouvrir le service, après vérification réglementaire.
+Ne pas supposer que les agents sont armés, disposent de pouvoirs particuliers ou peuvent exercer une activité réglementée. Les démarches réglementaires, autorisations, qualifications et assurances sont traitées physiquement par ZEINANGE auprès des autorités compétentes ; elles ne constituent pas un blocage technique du développement ou du lancement de la plateforme. La plateforme présente le service et reçoit les demandes comme les autres prestations. ZEINANGE reste responsable de vérifier les obligations applicables avant d'exécuter effectivement une mission. Ne pas coder de verrou réglementaire qui empêche la publication du service ou la soumission d'une demande.
 
 Ne pas promettre l’absence de risque ou de vol. Le périmètre de mission et les limites de responsabilité doivent être précisés dans des documents contractuels validés.
 
@@ -163,7 +161,7 @@ Créer un système centralisé pour demandes, réservations, changements de stat
 
 Prévoir notifications dans la plateforme, web push, push natif Android/iOS et e-mail lorsque ces services seront configurés. Ne jamais supposer qu’un canal externe est disponible avant intégration et test. Les notifications relatives à la sécurité ne doivent pas révéler inutilement l’adresse ou les habitudes du client sur un écran verrouillé.
 
-Le canal SMS est exclu de la plateforme (révision 2.2) : aucun fournisseur, aucun paramètre, aucun code de notification ne doit le prévoir. Le canal e-mail repose sur Cloudflare Email Routing (binding `send_email`) ; tant qu’aucun domaine n’est vérifié, les messages sont conservés dans la file `email_outbox` et ne sont jamais annoncés comme envoyés.
+Le canal SMS est totalement exclu : aucun fournisseur, aucun paramètre et aucun code SMS. Les e-mails transactionnels doivent utiliser exclusivement le service e-mail natif de Cloudflare via le binding Worker `EMAIL`/`send_email`. Tant que le domaine expéditeur et le binding ne sont pas configurés et testés, les messages restent dans `email_outbox` et ne sont jamais annoncés comme envoyés.
 
 ## 13. Architecture technique
 
@@ -206,7 +204,7 @@ Le cloisonnement entre agences, clients, bénéficiaires et intervenants doit ê
 
 ## 16. Administration et paramétrage
 
-Permettre aux administrateurs autorisés de gérer utilisateurs, rôles, agences, services, catégories, zones, statuts, modèles de notifications et paramètres. Journaliser les modifications importantes. Les services soumis à validation réglementaire doivent rester désactivés tant que les pièces et autorisations requises ne sont pas vérifiées.
+Permettre aux administrateurs autorisés de gérer utilisateurs, rôles, agences, services, catégories, zones, statuts, modèles de notifications et paramètres. Journaliser les modifications importantes. Les démarches réglementaires propres aux prestations sont suivies physiquement par ZEINANGE et ne doivent pas empêcher le fonctionnement de la plateforme ; les missions ne sont exécutées qu'après les vérifications opérationnelles et réglementaires nécessaires.
 
 ## 17. Tests et déploiement
 
@@ -263,6 +261,6 @@ Construire ZEINANGE comme une plateforme professionnelle, fiable, simple, sécur
 |---|---|---|
 | 2.0 | 16 décembre 2026 | Socle : PWA, API, base D1, rôles et permissions, catalogue, demandes, réservations, interventions, finance. |
 | 2.1 | 16 décembre 2026 | Crochet de build indépendant du répertoire courant ; en-têtes de cache et de sécurité des fichiers statiques ; catalogue public limité aux catégories pourvues. |
-| 2.2 | 16 décembre 2026 | Canal e-mail transactionnel (vérification d’adresse, réinitialisation de mot de passe, file d’envoi et renvoi manuel) ; suppression complète du canal SMS ; service de sécurité à domicile intégré au catalogue avec un drapeau d’ouverture unique au lieu de deux verrous cumulés. |
+| 2.3 | 16 décembre 2026 | Clarification des décisions de lancement : e-mail exclusivement via Cloudflare (activation après configuration réelle), SMS totalement exclu, paiement mobile reporté après le lancement ; service de sécurité à domicile visible et commandable dans la plateforme, les formalités réglementaires étant traitées physiquement et ne bloquant pas le projet. |
 
 Les révisions ne suppriment aucune décision métier : elles précisent la mise en œuvre technique des exigences déjà validées.
