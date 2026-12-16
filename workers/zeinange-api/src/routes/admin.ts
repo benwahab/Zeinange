@@ -4,6 +4,7 @@ import type { AppEnv } from "../env";
 import { requirePermission } from "../lib/access";
 import { audit } from "../lib/audit";
 import { badRequest, nowIso, pagination } from "../lib/http";
+import { sendMail } from "../lib/mailer";
 import { loadSettings, SETTINGS_WRITABLE } from "../lib/settings";
 import { parseBody } from "../lib/validate";
 
@@ -86,9 +87,77 @@ router.get("/settings/features", async (c) => {
   requirePermission(c, "settings.read");
   const settings = await loadSettings(c.env);
   return c.json({
-    security_service_enabled: settings.security_service_enabled === "true",
     catalogue_published: settings.catalogue_published === "true",
+    security_service_enabled: settings.security_service_enabled === "true",
+    email_delivery_configured: Boolean(c.env.EMAIL) && Boolean(settings.email_sender_address),
   });
+});
+
+router.get("/email-outbox", async (c) => {
+  requirePermission(c, "settings.read");
+  const { page, pageSize, offset } = pagination(new URL(c.req.url), 50);
+  const status = c.req.query("status") ?? null;
+
+  const rows = await c.env.DB.prepare(
+    `SELECT id, to_email, subject, template, status, provider, error, metadata, created_at, sent_at
+       FROM email_outbox
+      WHERE (? IS NULL OR status = ?)
+      ORDER BY created_at DESC LIMIT ? OFFSET ?`,
+  )
+    .bind(status, status, pageSize, offset)
+    .all<Record<string, unknown>>();
+
+  const total = await c.env.DB.prepare(
+    "SELECT COUNT(*) AS n FROM email_outbox WHERE (? IS NULL OR status = ?)",
+  )
+    .bind(status, status)
+    .first<{ n: number }>();
+
+  return c.json({
+    items: (rows.results ?? []).map((row) => ({
+      ...row,
+      metadata: row.metadata ? JSON.parse(String(row.metadata)) : null,
+    })),
+    page,
+    pageSize,
+    total: total?.n ?? 0,
+  });
+});
+
+router.post("/email-outbox/:id/retry", async (c) => {
+  const auth = requirePermission(c, "settings.write");
+  const id = c.req.param("id");
+  const row = await c.env.DB.prepare(
+    "SELECT id, to_email, subject, body_text, body_html, status FROM email_outbox WHERE id = ?",
+  )
+    .bind(id)
+    .first<{
+      id: string;
+      to_email: string;
+      subject: string;
+      body_text: string;
+      body_html: string | null;
+      status: string;
+    }>();
+  if (!row) throw badRequest("Message introuvable.");
+  if (row.status === "sent") throw badRequest("Ce message a déjà été envoyé.");
+
+  const status = await sendMail(c.env, {
+    to: row.to_email,
+    subject: row.subject,
+    text: row.body_text,
+    ...(row.body_html ? { html: row.body_html } : {}),
+    template: "retry",
+    metadata: { retried_from: row.id, actor: auth.user.id },
+  });
+
+  await audit(c, {
+    action: "email.retried",
+    entityType: "email_outbox",
+    entityId: row.id,
+    metadata: { status },
+  });
+  return c.json({ ok: status !== "failed", status });
 });
 
 router.get("/stats", async (c) => {

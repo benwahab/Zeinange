@@ -201,11 +201,10 @@ interface SettingRow {
 }
 
 const BOOLEAN_SETTINGS = [
-  "security_service_enabled",
   "catalogue_published",
-  "online_payment_enabled",
-  "email_notifications_enabled",
-  "sms_notifications_enabled",
+  "security_service_enabled",
+  "notifications_email_enabled",
+  "notifications_web_push_enabled",
 ];
 
 export function AdminSettingsPage() {
@@ -290,10 +289,10 @@ export function AdminSettingsPage() {
       )}
 
       <Alert tone="warning" title="Service de sécurité à domicile">
-        L'activation commerciale de ce service requiert deux actions : le drapeau
-        <span className="font-mono"> security_service_enabled</span> et le passage du service au statut « actif »
-        dans le catalogue. Ces deux étapes ne doivent être réalisées qu'après vérification des autorisations et
-        obligations réglementaires applicables au Niger.
+        La prestation est enregistrée au catalogue mais reste masquée sur le site public et non commandable.
+        Son ouverture commerciale dépend d'un seul drapeau, le paramètre
+        <span className="font-mono"> security_service_enabled</span> (page Paramètres). Ne l'activez qu'après
+        vérification des autorisations et obligations réglementaires applicables au Niger.
       </Alert>
     </div>
   );

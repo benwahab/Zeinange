@@ -8,9 +8,22 @@ export interface Env {
   PUBLIC_BASE_URL: string;
   SESSION_TTL_DAYS: string;
   ALLOWED_ORIGINS: string;
-  SECURITY_SERVICE_ENABLED: string;
   CATALOGUE_PUBLISHED: string;
   MAX_UPLOAD_BYTES: string;
+
+  /**
+   * Binding Cloudflare Email Routing (`send_email`) pour les e-mails transactionnels.
+   * Absent tant qu'aucun domaine n'est rattaché : les messages restent alors en file.
+   */
+  EMAIL?: {
+    send(message: {
+      to: string | string[];
+      from: { address: string; name?: string };
+      subject: string;
+      text: string;
+      html?: string;
+    }): Promise<unknown>;
+  };
 
   /** Secret optionnel : poivre ajouté aux mots de passe avant dérivation PBKDF2. */
   AUTH_PEPPER?: string;

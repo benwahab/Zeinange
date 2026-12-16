@@ -15,6 +15,7 @@ const PATHS: Record<string, string> = {
   check: "M4 12.5 9 17.5 20 6.5",
   clock: "M12 7v5l3 2m-3 8a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z",
   document: "M7 3h7l4 4v14H7V3Zm7 0v4h4M9.5 12h6m-6 4h6",
+  mail: "M3 6h18v12H3V6Zm0 0 9 7 9-7",
   alert: "M12 4 3 20h18L12 4Zm0 5v5m0 3v.5",
   pin: "M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11Zm0-8.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z",
   heart: "M12 20s-7-4.5-7-9.5A3.9 3.9 0 0 1 12 7a3.9 3.9 0 0 1 7 3.5C19 15.5 12 20 12 20Z",

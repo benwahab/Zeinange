@@ -16,6 +16,7 @@ describe("site public", () => {
     expect(response.data.flags.catalogue_published).toBe(true);
     expect(response.data.flags.security_service_enabled).toBe(false);
     expect(JSON.stringify(response.data)).not.toContain("AUTH_PEPPER");
+    expect(JSON.stringify(response.data)).not.toContain("sms");
   });
 
   it("sert le catalogue actif et masque le service de sécurité non ouvert", async () => {
@@ -28,7 +29,6 @@ describe("site public", () => {
     expect(slugs).toContain("accompagnement-personnes-agees");
     expect(slugs).toContain("garde-malade");
     expect(slugs).not.toContain("agent-securite-domicile");
-    expect(response.data.security_service_enabled).toBe(false);
 
     const categorySlugs = response.data.categories.map((category: any) => category.slug);
     expect(categorySlugs).not.toContain("agent-securite-domicile");
@@ -37,9 +37,12 @@ describe("site public", () => {
     ).toBe(true);
   });
 
-  it("renvoie 404 sur une prestation non publiée", async () => {
-    const response = await call("/api/public/catalog/agent-securite-domicile");
-    expect(response.status).toBe(404);
+  it("renvoie 404 sur une prestation non publiée et sur une prestation inexistante", async () => {
+    const hidden = await call("/api/public/catalog/agent-securite-domicile");
+    expect(hidden.status).toBe(404);
+
+    const unknown = await call("/api/public/catalog/prestation-inexistante");
+    expect(unknown.status).toBe(404);
   });
 
   it("expose le territoire (régions et localités)", async () => {
@@ -115,6 +118,20 @@ describe("site public", () => {
         service_slug: "agent-securite-domicile",
         contact_name: "Client Sécurité",
         contact_phone: "+22790000444",
+        consent: true,
+      },
+    });
+    expect(response.status).toBe(409);
+  });
+
+  it("refuse une demande pour une prestation inexistante", async () => {
+    const response = await call("/api/public/requests", {
+      method: "POST",
+      headers: { "cf-connecting-ip": "41.10.0.4" },
+      body: {
+        service_slug: "prestation-inexistante",
+        contact_name: "Client Inconnu",
+        contact_phone: "+22790000555",
         consent: true,
       },
     });

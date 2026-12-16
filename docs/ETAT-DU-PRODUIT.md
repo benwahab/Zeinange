@@ -10,11 +10,12 @@ ce qui reste à faire, et ce qui attend une décision non technique.
 | Worker `zeinange` (API + PWA) | déployé | `npx wrangler deploy` → version `8452e3f1` (API Cloudflare : `workers/scripts/zeinange/deployments`) |
 | Base D1 `zeinange-db` | schéma + données de référence appliqués | `wrangler d1 migrations apply --remote` |
 | R2 `zeinange-documents` | bucket privé lié | reliquat `env.DOCUMENTS` confirmé au déploiement |
-| Migrations | `0001_init.sql`, `0002_seed_reference.sql` | rejouables, idempotentes par suivi wrangler |
-| Tests automatisés | 47 tests Vitest (5 fichiers) | `npx vitest run` |
+| Migrations | `0001_init.sql`, `0002_seed_reference.sql`, `0003_email_and_catalog_availability.sql` | rejouables, idempotentes par suivi wrangler |
+| Tests automatisés | 54 tests Vitest (6 fichiers) | `npx vitest run` |
 | Compilation avant déploiement | crochet `[build]` de `wrangler.toml` (`npm run build`) | vérifié sur clone propre, voir `docs/DEPLOYMENT.md` |
 | Typecheck API / frontend | aucun diagnostic | `npx tsc --noEmit` |
-| Build PWA | 435 Ko JS (118 Ko gzip), 46 Ko CSS | `npm run build` |
+| Build PWA | 447 Ko JS (120 Ko gzip), 46 Ko CSS | `npm run build` |
+| E-mails transactionnels | file `email_outbox`, jetons hachés SHA-256, envoi via binding Cloudflare `send_email` | `test/email.test.ts` |
 
 ## 2. Parcours fonctionnels opérationnels
 
@@ -38,20 +39,22 @@ ce qui reste à faire, et ce qui attend une décision non technique.
 
 | Exigence | État |
 |---|---|
-| Présentation du service dans le catalogue | rédigée, **non publiée** (statut `draft`) : la catégorie n'apparaît plus dans `/api/public/catalog` tant qu'aucune prestation n'est active |
-| Demande et devis | possibles techniquement, bloqués tant que le service n'est pas actif |
+| Présentation du service dans le catalogue | rédigée et enregistrée (catégorie et prestation actives) ; **masquée du site public** tant que le drapeau est fermé |
+| Demande et devis | possibles techniquement, refusés avec un code 409 tant que le drapeau est fermé |
 | Accès restreint à l'adresse d'intervention | appliqué : adresse et consignes de sécurité uniquement pour les porteurs de `interventions.read` du périmètre et l'intervenant affecté |
 | Dates, horaires, durée de mission | pris en charge par la réservation et l'intervention |
-| Activation par l'administration (drapeau + catalogue) | double verrou implémenté et testé |
+| Activation par l'administration | **un seul drapeau** : `security_service_enabled` (page Paramètres). Testé dans les deux sens |
 
 **Décision attendue (non technique)** : vérification des autorisations et obligations réglementaires
-applicables au Niger avant activation commerciale.
+applicables au Niger avant activation commerciale. Le drapeau est le seul point de bascule ; il vaut
+`false` par défaut et n'est jamais modifié par une migration.
 
 ## 4. Limites connues et travaux restants
 
 | Sujet | État | Suite |
 |---|---|---|
-| Fournisseur e-mail / SMS | non configuré ; notifications internes en base uniquement | brancher un fournisseur puis poser les secrets `RESEND_API_KEY` / `SMS_API_KEY` |
+| Envoi réel des e-mails | implémenté, **inactif** : aucun domaine rattaché à Cloudflare Email, aucun binding `send_email` | rattacher un domaine, ajouter le binding, renseigner `email_sender_address`, puis renvoyer depuis `/admin/emails` |
+| Canal SMS | **supprimé** : aucun fournisseur, aucun paramètre, aucun canal en base | aucune suite prévue (décision de la direction) |
 | Paiement en ligne | désactivé (`online_payment_enabled=false`) ; encaissement saisi manuellement | choisir un prestataire (mobile money) et l'intégrer |
 | Rattachement des demandes publiques à une agence | les demandes publiques sont créées sans agence ; visibles au périmètre national | définir la règle d'attribution (par localité) et l'appliquer |
 | Pièces justificatives des intervenants | stockage et contrôle d'accès opérationnels, typologie non normalisée | arrêter la liste des pièces exigées |
@@ -69,7 +72,18 @@ applicables au Niger avant activation commerciale.
   (rôles, permissions, régions, localités, catalogue) a été insérée par les migrations.
 - Le compte super administrateur n'est pas créé automatiquement : il requiert le secret `SETUP_TOKEN`.
 
-## 6. Vérifications effectuées (16 décembre 2026)
+## 6. E-mails transactionnels et comptes (lot du 16 décembre 2026)
+
+| Fonction | État | Détail |
+|---|---|---|
+| Vérification d'adresse e-mail | opérationnelle | jeton à usage unique (48 h), stocké haché en SHA-256, lien `/verifier-email` |
+| Réinitialisation de mot de passe | opérationnelle | jeton (1 h), réponse identique si le compte n'existe pas, sessions révoquées après changement |
+| Renvoi de l'e-mail de vérification | opérationnel | encart dans les profils client et intervenant, limité à 3 demandes par heure |
+| File d'envoi | opérationnelle | `/admin/emails` : statut `queued` / `sent` / `failed`, message d'erreur, renvoi manuel |
+| Envoi sortant | **inactif** | dépend du binding `send_email` et de `email_sender_address` ; sans eux, le message reste en file et l'API l'annonce comme tel |
+| Anti-abus | opérationnel | limitation de débit par IP et par compte sur chaque endpoint public |
+
+## 7. Vérifications effectuées (16 décembre 2026)
 
 Parcours exécuté dans l'interface, sur le Worker local servant le même build que la production :
 

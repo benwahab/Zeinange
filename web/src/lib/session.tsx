@@ -26,6 +26,7 @@ export interface AuthUser {
 export interface Me {
   authenticated: boolean;
   user: AuthUser;
+  email_verified_at: string | null;
   permissions: string[];
   agency: { id: string; name: string } | null;
   worker_profile: { id: string; status: string; headline: string | null } | null;

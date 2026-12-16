@@ -64,6 +64,12 @@ export default function LoginPage() {
             />
           </Field>
 
+          <div className="text-right">
+            <Link to="/mot-de-passe-oublie" className="text-sm font-semibold text-teal-700">
+              Mot de passe oublié ?
+            </Link>
+          </div>
+
           {error ? <Alert tone="error">{error}</Alert> : null}
 
           <Button type="submit" size="lg" className="w-full" loading={loading}>

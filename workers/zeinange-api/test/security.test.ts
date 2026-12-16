@@ -18,12 +18,13 @@ beforeAll(async () => {
 });
 
 describe("service de sécurité à domicile", () => {
-  it("reste masqué et non commandable tant que le paramètre est désactivé", async () => {
+  it("reste masqué et non commandable tant que le drapeau d'ouverture est désactivé", async () => {
     const catalogue = await call("/api/public/catalog");
     const slugs = catalogue.data.categories.flatMap((category: any) =>
       category.services.map((service: any) => service.slug),
     );
     expect(slugs).not.toContain("agent-securite-domicile");
+    expect(catalogue.data.security_service_enabled).toBeUndefined();
 
     const attempt = await call("/api/public/requests", {
       method: "POST",
@@ -38,7 +39,7 @@ describe("service de sécurité à domicile", () => {
     expect(attempt.status).toBe(409);
   });
 
-  it("exige une double validation : drapeau d'environnement et activation du catalogue", async () => {
+  it("publie le service et accepte les demandes dès que le drapeau est activé", async () => {
     const enable = await call("/api/admin/settings", {
       method: "PATCH",
       session: admin,
@@ -46,24 +47,15 @@ describe("service de sécurité à domicile", () => {
     });
     expect(enable.status).toBe(200);
 
-    // Le drapeau seul ne publie pas la prestation : le service reste en brouillon.
-    const stillHidden = await call("/api/public/catalog/agent-securite-domicile");
-    expect(stillHidden.status).toBe(404);
-
-    const activate = await call("/api/catalog/services/svc_secu", {
-      method: "PATCH",
-      session: admin,
-      body: { status: "active" },
-    });
-    expect(activate.status).toBe(200);
-
     const catalogue = await call("/api/public/catalog");
-    expect(catalogue.data.security_service_enabled).toBe(true);
     const service = catalogue.data.categories
       .flatMap((category: any) => category.services)
       .find((item: any) => item.slug === "agent-securite-domicile");
     expect(service).toBeTruthy();
     expect(service.requires_regulatory_approval).toBe(1);
+
+    const detail = await call("/api/public/catalog/agent-securite-domicile");
+    expect(detail.status).toBe(200);
 
     const attempt = await call("/api/public/requests", {
       method: "POST",
@@ -77,26 +69,27 @@ describe("service de sécurité à domicile", () => {
     });
     expect(attempt.status).toBe(201);
 
-    await call("/api/catalog/services/svc_secu", {
-      method: "PATCH",
-      session: admin,
-      body: { status: "draft" },
-    });
     const disable = await call("/api/admin/settings", {
       method: "PATCH",
       session: admin,
       body: { security_service_enabled: false },
     });
     expect(disable.status).toBe(200);
+
+    const hiddenAgain = await call("/api/public/catalog/agent-securite-domicile");
+    expect(hiddenAgain.status).toBe(404);
   });
 
-  it("refuse les paramètres non modifiables et les rôles sans permission", async () => {
-    const response = await call("/api/admin/settings", {
+  it("n'expose plus aucun canal SMS", async () => {
+    const sms = await call("/api/admin/settings", {
       method: "PATCH",
       session: admin,
-      body: { security_service_enabled: true, prout: "x" },
+      body: { notifications_sms_enabled: true },
     });
-    expect(response.status).toBe(400);
+    expect(sms.status).toBe(400);
+
+    const config = await call("/api/public/config");
+    expect(config.data.notifications.sms).toBeUndefined();
   });
 });
 

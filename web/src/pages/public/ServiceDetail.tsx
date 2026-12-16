@@ -111,9 +111,9 @@ export default function ServiceDetailPage() {
           </Card>
 
           {service.requires_regulatory_approval ? (
-            <Alert tone="warning" title="Service soumis à vérification">
-              L'ouverture commerciale de cette prestation dépend de la vérification des autorisations et
-              obligations réglementaires applicables. Elle peut être temporairement indisponible à la commande.
+            <Alert tone="warning" title="Qualifications exigées">
+              Cette prestation mobilise des intervenants soumis à des autorisations et obligations
+              réglementaires particulières. ZEINANGE vérifie les qualifications avant toute affectation.
             </Alert>
           ) : null}
         </div>

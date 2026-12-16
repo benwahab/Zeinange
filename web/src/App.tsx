@@ -10,6 +10,9 @@ import ServiceDetailPage from "./pages/public/ServiceDetail";
 import RequestPage from "./pages/public/RequestPage";
 import LoginPage from "./pages/public/Login";
 import RegisterPage from "./pages/public/Register";
+import ForgotPasswordPage from "./pages/public/ForgotPassword";
+import ResetPasswordPage from "./pages/public/ResetPassword";
+import VerifyEmailPage from "./pages/public/VerifyEmail";
 import { NotFoundPage, PrivacyPage, TermsPage } from "./pages/public/Legal";
 
 import ClientDashboard from "./pages/client/Dashboard";
@@ -30,6 +33,7 @@ import { AdminBookingsPage, AdminRequestsPage } from "./pages/admin/Operations";
 import { AdminAgenciesPage, AdminClientsPage, AdminUsersPage, AdminWorkersPage } from "./pages/admin/People";
 import { AdminCatalogPage, AdminFinancePage, AdminSettingsPage } from "./pages/admin/Catalog";
 import { AdminAuditPage, AdminComplaintsPage, AdminIncidentsPage } from "./pages/admin/Quality";
+import { AdminEmailsPage } from "./pages/admin/Emails";
 
 const CLIENT_NAV: NavItem[] = [
   { to: "/espace", label: "Accueil", icon: "home", end: true },
@@ -60,6 +64,7 @@ const ADMIN_NAV: NavItem[] = [
   { to: "/admin/reclamations", label: "Réclamations", icon: "heart" },
   { to: "/admin/utilisateurs", label: "Utilisateurs", icon: "settings" },
   { to: "/admin/journal", label: "Journal d'audit", icon: "document" },
+  { to: "/admin/emails", label: "E-mails", icon: "mail" },
   { to: "/admin/parametres", label: "Paramètres", icon: "sparkle" },
 ];
 
@@ -166,6 +171,30 @@ export default function App() {
         }
       />
       <Route
+        path="/mot-de-passe-oublie"
+        element={
+          <PublicLayout>
+            <ForgotPasswordPage />
+          </PublicLayout>
+        }
+      />
+      <Route
+        path="/reinitialiser-mot-de-passe"
+        element={
+          <PublicLayout>
+            <ResetPasswordPage />
+          </PublicLayout>
+        }
+      />
+      <Route
+        path="/verifier-email"
+        element={
+          <PublicLayout>
+            <VerifyEmailPage />
+          </PublicLayout>
+        }
+      />
+      <Route
         path="/confidentialite"
         element={
           <PublicLayout>
@@ -262,6 +291,7 @@ export default function App() {
       />
       <Route path="/admin/utilisateurs" element={<AdminSpace title="Utilisateurs"><AdminUsersPage /></AdminSpace>} />
       <Route path="/admin/journal" element={<AdminSpace title="Journal d'audit"><AdminAuditPage /></AdminSpace>} />
+      <Route path="/admin/emails" element={<AdminSpace title="E-mails transactionnels"><AdminEmailsPage /></AdminSpace>} />
       <Route path="/admin/parametres" element={<AdminSpace title="Paramètres"><AdminSettingsPage /></AdminSpace>} />
 
       <Route

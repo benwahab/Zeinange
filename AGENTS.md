@@ -70,3 +70,14 @@ cd workers/zeinange-api && npx wrangler deploy
   l'identifiant utilisateur, pas sur l'identifiant de profil intervenant.
 - Les écritures authentifiées par cookie exigent `X-CSRF-Token` ; les clients `Bearer` en sont dispensés
   (`requiresCsrf`).
+- Reconstruire une table SQLite/D1 (changement de contrainte `CHECK`) exige `PRAGMA defer_foreign_keys = true;`
+  en tête de migration, puis `CREATE TABLE …_new`, `INSERT … SELECT`, `DROP TABLE`, `ALTER TABLE … RENAME`,
+  et la recréation des index. Les migrations déjà appliquées ne sont jamais réécrites : ajouter un fichier.
+- Le canal SMS n'existe pas dans ZEINANGE : pas de fournisseur, pas de paramètre, pas de valeur `sms` dans
+  `notifications.channel`. Ne pas en réintroduire.
+- Les e-mails passent par `src/lib/mailer.ts` et le binding Cloudflare `send_email`. Sans binding ou sans
+  `email_sender_address`, `sendMail` écrit dans `email_outbox` avec le statut `queued` : l'API ne doit jamais
+  annoncer un envoi qui n'a pas eu lieu. Les jetons (vérification, réinitialisation) ne sont stockés qu'en
+  SHA-256 ; la valeur en clair n'existe que dans le message.
+- Le service de sécurité à domicile est actif au catalogue mais `requires_regulatory_approval = 1` : sa
+  publication dépend du seul paramètre `security_service_enabled`. Ne pas le passer à `true` dans une migration.

@@ -4,6 +4,7 @@ import { useApi } from "../../lib/useApi";
 import { useSession } from "../../lib/session";
 import { formatDate, statusLabel } from "../../lib/format";
 import { ErrorPanel } from "../../components/data";
+import { EmailVerificationNotice } from "../../components/EmailVerificationNotice";
 import {
   Alert,
   Button,
@@ -157,6 +158,8 @@ export function WorkerProfilePage() {
         subtitle="Compétences, qualifications, disponibilités et absences transmises à la coordination."
         actions={<StatusPill status={profile.status} />}
       />
+
+      <EmailVerificationNotice />
 
       {profile.status !== "verified" ? (
         <Alert tone="warning" title="Profil non vérifié">

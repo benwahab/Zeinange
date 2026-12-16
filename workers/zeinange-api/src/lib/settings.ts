@@ -20,7 +20,6 @@ export async function getSetting(env: Env, key: string, fallback = ""): Promise<
 }
 
 const FLAG_ENV: Record<string, keyof Env> = {
-  security_service_enabled: "SECURITY_SERVICE_ENABLED",
   catalogue_published: "CATALOGUE_PUBLISHED",
 };
 
@@ -36,8 +35,8 @@ export async function featureEnabled(env: Env, key: string): Promise<boolean> {
 }
 
 export const SETTINGS_WRITABLE = new Set([
-  "security_service_enabled",
   "catalogue_published",
+  "security_service_enabled",
   "support_phone",
   "support_email",
   "legal_company_name",
@@ -47,8 +46,9 @@ export const SETTINGS_WRITABLE = new Set([
   "terms_version",
   "booking_min_notice_hours",
   "notifications_email_enabled",
-  "notifications_sms_enabled",
   "notifications_web_push_enabled",
+  "email_sender_address",
+  "email_sender_name",
   "finance_currency",
   "finance_tax_rate",
 ]);

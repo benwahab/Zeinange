@@ -13,8 +13,8 @@ const router = new Hono<AppEnv>();
 
 router.get("/config", async (c) => {
   const settings = await loadSettings(c.env);
-  const securityEnabled = await featureEnabled(c.env, "security_service_enabled");
   const cataloguePublished = await featureEnabled(c.env, "catalogue_published");
+  const securityServiceEnabled = settings.security_service_enabled === "true";
   return c.json({
     app: c.env.APP_NAME ?? "ZEINANGE",
     environment: c.env.APP_ENV ?? "production",
@@ -30,12 +30,11 @@ router.get("/config", async (c) => {
       terms_version: settings.terms_version || null,
     },
     flags: {
-      security_service_enabled: securityEnabled,
       catalogue_published: cataloguePublished,
+      security_service_enabled: securityServiceEnabled,
     },
     notifications: {
       email: settings.notifications_email_enabled === "true",
-      sms: settings.notifications_sms_enabled === "true",
       web_push: settings.notifications_web_push_enabled === "true",
     },
     currency: settings.finance_currency || "XOF",
@@ -45,7 +44,7 @@ router.get("/config", async (c) => {
 router.get("/catalog", async (c) => {
   const published = await featureEnabled(c.env, "catalogue_published");
   if (!published) return c.json({ categories: [] });
-  const securityEnabled = await featureEnabled(c.env, "security_service_enabled");
+  const securityServiceEnabled = await featureEnabled(c.env, "security_service_enabled");
 
   const categories = await c.env.DB.prepare(
     `SELECT id, code, name, slug, description, icon, sort_order
@@ -61,10 +60,10 @@ router.get("/catalog", async (c) => {
         AND (s.requires_regulatory_approval = 0 OR ? = 1)
       ORDER BY s.sort_order, s.name`,
   )
-    .bind(securityEnabled ? 1 : 0)
+    .bind(securityServiceEnabled ? 1 : 0)
     .all<Record<string, unknown>>();
 
-  // Une catégorie sans prestation publiable (ex. service non autorisé) n'est pas exposée.
+  // Une catégorie sans prestation publiable (service non ouvert) n'est pas exposée.
   const visible = (categories.results ?? [])
     .map((category) => ({
       ...category,
@@ -72,19 +71,19 @@ router.get("/catalog", async (c) => {
     }))
     .filter((category) => category.services.length > 0);
 
-  return c.json({ categories: visible, security_service_enabled: securityEnabled });
+  return c.json({ categories: visible });
 });
 
 router.get("/catalog/:slug", async (c) => {
   const slug = c.req.param("slug");
-  const securityEnabled = await featureEnabled(c.env, "security_service_enabled");
+  const securityServiceEnabled = await featureEnabled(c.env, "security_service_enabled");
   const service = await c.env.DB.prepare(
     `SELECT s.*, cat.name AS category_name, cat.slug AS category_slug, cat.description AS category_description
        FROM services s JOIN service_categories cat ON cat.id = s.category_id
       WHERE s.slug = ? AND s.status = 'active'
         AND (s.requires_regulatory_approval = 0 OR ? = 1)`,
   )
-    .bind(slug, securityEnabled ? 1 : 0)
+    .bind(slug, securityServiceEnabled ? 1 : 0)
     .first<Record<string, unknown>>();
   if (!service) {
     return c.json({ error: "not_found", message: "Prestation introuvable." }, 404);
@@ -128,14 +127,14 @@ router.post("/requests", async (c) => {
   await enforceRateLimit(c.env, `public-request:${ip}`, 5, 3600);
 
   const input = await parseBody(c, requestSchema);
-  const securityEnabled = await featureEnabled(c.env, "security_service_enabled");
+  const securityServiceEnabled = await featureEnabled(c.env, "security_service_enabled");
 
   const service = await c.env.DB.prepare(
-    `SELECT id, requires_regulatory_approval FROM services
+    `SELECT id FROM services
       WHERE slug = ? AND status = 'active' AND (requires_regulatory_approval = 0 OR ? = 1)`,
   )
-    .bind(input.service_slug, securityEnabled ? 1 : 0)
-    .first<{ id: string; requires_regulatory_approval: number }>();
+    .bind(input.service_slug, securityServiceEnabled ? 1 : 0)
+    .first<{ id: string }>();
   if (!service) {
     return c.json(
       { error: "service_unavailable", message: "Cette prestation n'est pas ouverte à la demande en ligne." },

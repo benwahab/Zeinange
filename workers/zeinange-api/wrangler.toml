@@ -27,8 +27,6 @@ PUBLIC_BASE_URL = "https://zeinange.benwahab111.workers.dev"
 SESSION_TTL_DAYS = "14"
 # Origines supplémentaires autorisées pour les appels API (Capacitor, domaines propres).
 ALLOWED_ORIGINS = "capacitor://localhost,https://localhost,http://localhost"
-# Le service de sécurité à domicile reste désactivé commercialement jusqu'à validation réglementaire.
-SECURITY_SERVICE_ENABLED = "false"
 CATALOGUE_PUBLISHED = "true"
 MAX_UPLOAD_BYTES = "10485760"
 

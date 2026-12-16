@@ -40,8 +40,8 @@ export interface PublicConfig {
     privacy_policy_version: string | null;
     terms_version: string | null;
   };
-  flags: { security_service_enabled: boolean; catalogue_published: boolean };
-  notifications: { email: boolean; sms: boolean; web_push: boolean };
+  flags: { catalogue_published: boolean; security_service_enabled: boolean };
+  notifications: { email: boolean; web_push: boolean };
   currency: string;
 }
 

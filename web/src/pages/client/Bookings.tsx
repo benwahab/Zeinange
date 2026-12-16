@@ -22,6 +22,7 @@ import {
   useToast,
 } from "../../components/ui";
 import { Icon } from "../../components/icons";
+import { EmailVerificationNotice } from "../../components/EmailVerificationNotice";
 
 // ------------------------------------------------------------------ demandes
 
@@ -628,6 +629,8 @@ export function ClientProfilePage() {
   return (
     <div className="space-y-5">
       <PageHeader title="Mon profil" subtitle="Informations de votre compte et sécurité." />
+
+      <EmailVerificationNotice />
 
       <Card>
         <h2 className="text-sm font-semibold uppercase tracking-wide text-teal-800">Compte</h2>

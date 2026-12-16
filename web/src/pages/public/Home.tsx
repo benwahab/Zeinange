@@ -38,7 +38,7 @@ const VALUES = [
 ];
 
 export default function HomePage() {
-  const catalog = useApi<{ categories: ServiceCategoryPublic[]; security_service_enabled: boolean }>(
+  const catalog = useApi<{ categories: ServiceCategoryPublic[] }>(
     "/public/catalog",
   );
   const config = useApi<PublicConfig>("/public/config");

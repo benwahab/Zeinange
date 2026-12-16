@@ -1,7 +1,7 @@
 # ZEINANGE — PROMPT GÉNÉRAL DE RÉALISATION ET D’ARCHITECTURE TECHNIQUE
 
 **Référence :** ZEI-MASTER-001  
-**Version :** 2.1  
+**Version :** 2.2 (révision du 16 décembre 2026 — voir §23 Journal des révisions)  
 **Statut :** Document directeur de réalisation  
 **Stratégie :** PWA-first, préparation Android et iOS via Capacitor
 
@@ -130,6 +130,8 @@ Les adresses, horaires d’absence et consignes de sécurité sont des informati
 
 Ne pas supposer que les agents sont armés, disposent de pouvoirs particuliers ou peuvent exercer une activité réglementée. Avant toute commercialisation ou activation, vérifier les autorisations, obligations légales, qualifications, assurances et règles applicables au Niger. Prévoir un statut de service désactivé tant que les validations administratives requises ne sont pas obtenues.
 
+Mise en œuvre (révision 2.2) : la catégorie et la prestation sont enregistrées et actives dans le catalogue, mais la prestation porte `requires_regulatory_approval = 1` et n’est publiée ni commandable tant que le paramètre unique `security_service_enabled` vaut `false`. Une seule décision d’administration suffit à ouvrir le service, après vérification réglementaire.
+
 Ne pas promettre l’absence de risque ou de vol. Le périmètre de mission et les limites de responsabilité doivent être précisés dans des documents contractuels validés.
 
 ## 9. Demandes, réservations, planification et interventions
@@ -159,7 +161,9 @@ Prévoir devis, facturation, prestations facturables, paiements, sommes dues, d�
 
 Créer un système centralisé pour demandes, réservations, changements de statut, rendez-vous, affectations, interventions, annulations, messages et alertes.
 
-Prévoir notifications dans la plateforme, web push, push natif Android/iOS, email et SMS lorsque ces services seront configurés. Ne jamais supposer qu’un canal externe est disponible avant intégration et test. Les notifications relatives à la sécurité ne doivent pas révéler inutilement l’adresse ou les habitudes du client sur un écran verrouillé.
+Prévoir notifications dans la plateforme, web push, push natif Android/iOS et e-mail lorsque ces services seront configurés. Ne jamais supposer qu’un canal externe est disponible avant intégration et test. Les notifications relatives à la sécurité ne doivent pas révéler inutilement l’adresse ou les habitudes du client sur un écran verrouillé.
+
+Le canal SMS est exclu de la plateforme (révision 2.2) : aucun fournisseur, aucun paramètre, aucun code de notification ne doit le prévoir. Le canal e-mail repose sur Cloudflare Email Routing (binding `send_email`) ; tant qu’aucun domaine n’est vérifié, les messages sont conservés dans la file `email_outbox` et ne sont jamais annoncés comme envoyés.
 
 ## 13. Architecture technique
 
@@ -252,3 +256,13 @@ En cas de conflit, ne pas supprimer silencieusement une décision validée. Iden
 Construire ZEINANGE comme une plateforme professionnelle, fiable, simple, sécurisée, administrable et évolutive, adaptée au Niger. Démarrer par une PWA opérationnelle, puis permettre la génération d’applications Android et iOS avec Capacitor et leur publication sur Google Play Store et Apple App Store lorsque les exigences de qualité et de conformité seront réunies.
 
 **Règle finale : ne jamais sacrifier la qualité de l’architecture future pour accélérer artificiellement le lancement de la PWA. Construire une base solide, réutilisable et capable d’accompagner le développement national de ZEINANGE.**
+
+## 23. Journal des révisions
+
+| Version | Date | Objet |
+|---|---|---|
+| 2.0 | 16 décembre 2026 | Socle : PWA, API, base D1, rôles et permissions, catalogue, demandes, réservations, interventions, finance. |
+| 2.1 | 16 décembre 2026 | Crochet de build indépendant du répertoire courant ; en-têtes de cache et de sécurité des fichiers statiques ; catalogue public limité aux catégories pourvues. |
+| 2.2 | 16 décembre 2026 | Canal e-mail transactionnel (vérification d’adresse, réinitialisation de mot de passe, file d’envoi et renvoi manuel) ; suppression complète du canal SMS ; service de sécurité à domicile intégré au catalogue avec un drapeau d’ouverture unique au lieu de deux verrous cumulés. |
+
+Les révisions ne suppriment aucune décision métier : elles précisent la mise en œuvre technique des exigences déjà validées.

@@ -16,7 +16,6 @@ export default defineConfig(async () => {
             AUTH_PEPPER: "test-pepper",
             SETUP_TOKEN: "test-setup-token",
             APP_ENV: "test",
-            SECURITY_SERVICE_ENABLED: "true",
           },
         },
       }),
