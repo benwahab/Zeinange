@@ -79,6 +79,10 @@ cd workers/zeinange-api && npx wrangler deploy
   `email_sender_address`, `sendMail` écrit dans `email_outbox` avec le statut `queued` : l'API ne doit jamais
   annoncer un envoi qui n'a pas eu lieu. Les jetons (vérification, réinitialisation) ne sont stockés qu'en
   SHA-256 ; la valeur en clair n'existe que dans le message.
+- `crypto.subtle.deriveBits` refuse plus de 100 000 itérations PBKDF2 en production Cloudflare
+  (`NotSupportedError`), alors que le runtime local les accepte. `src/lib/crypto.ts` plafonne donc à
+  100 000 : relever cette valeur casse l'inscription, la connexion et la réinitialisation en production,
+  sans qu'aucun test local ne le signale. Un test dédié (`test/password.test.ts`) verrouille le plafond.
 - Le service de sécurité à domicile est actif au catalogue mais `requires_regulatory_approval = 1` : sa
   publication ne dépend d'aucun paramètre : le service est publié et commandable (décision 2.3). Le
   marqueur `requires_regulatory_approval` reste informatif et ne doit pas servir de verrou.

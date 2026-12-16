@@ -1,6 +1,12 @@
 const encoder = new TextEncoder();
 
-const PBKDF2_ITERATIONS = 210_000;
+/**
+ * Plafond imposé par Cloudflare en production : au-delà de 100 000 itérations,
+ * `crypto.subtle.deriveBits` lève un NotSupportedError. 100 000 est donc le maximum
+ * utilisable ; toute hausse casserait l'inscription et la connexion en production.
+ */
+const PBKDF2_ITERATIONS = 100_000;
+export const PBKDF2_MAX_ITERATIONS = 100_000;
 const PASSWORD_MIN_LENGTH = 10;
 
 export function toHex(buffer: ArrayBuffer): string {

@@ -57,7 +57,7 @@ opérationnelle, responsabilité qui reste hors plateforme.
 
 | Sujet | État | Suite |
 |---|---|---|
-| Envoi réel des e-mails | implémenté, **inactif** : aucun domaine rattaché à Cloudflare Email, aucun binding `send_email` | rattacher un domaine, ajouter le binding, renseigner `email_sender_address`, puis renvoyer depuis `/admin/emails` |
+| Envoi réel des e-mails | implémenté, **inactif** : aucun domaine ZEINANGE rattaché à Cloudflare Email, aucun binding `send_email`, `email_sender_address` vide. Vérifié en production le 16/12/2026 : le message de vérification est créé puis stocké `queued` | rattacher un domaine (ex. `zeinange.com`), activer Email Routing, ajouter `[[send_email]] name = "EMAIL"`, renseigner `email_sender_address`, puis renvoyer depuis `/admin/emails` |
 | Canal SMS | **supprimé** : aucun fournisseur, aucun paramètre, aucun canal en base | aucune suite prévue (décision de la direction) |
 | Paiement en ligne | désactivé (`online_payment_enabled=false`) ; encaissement saisi manuellement | choisir un prestataire (mobile money) et l'intégrer |
 | Rattachement des demandes publiques à une agence | les demandes publiques sont créées sans agence ; visibles au périmètre national | définir la règle d'attribution (par localité) et l'appliquer |
