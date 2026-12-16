@@ -9,6 +9,8 @@ export default function LoginPage() {
   const { login } = useSession();
   const navigate = useNavigate();
   const [params] = useSearchParams();
+  const nextParam = params.get("next");
+  const nextQuery = nextParam && nextParam.startsWith("/") ? `?next=${encodeURIComponent(nextParam)}` : "";
   const toast = useToast();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -79,7 +81,7 @@ export default function LoginPage() {
 
         <p className="mt-6 text-center text-sm text-ink-500">
           Pas encore de compte client ?{" "}
-          <Link to="/inscription" className="font-semibold text-teal-700">
+          <Link to={`/inscription${nextQuery}`} className="font-semibold text-teal-700">
             Créer un compte
           </Link>
         </p>

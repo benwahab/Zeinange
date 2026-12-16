@@ -11,6 +11,8 @@ export default function RegisterPage() {
   const { register } = useSession();
   const navigate = useNavigate();
   const [params] = useSearchParams();
+  const nextParam = params.get("next");
+  const nextQuery = nextParam && nextParam.startsWith("/") ? `?next=${encodeURIComponent(nextParam)}` : "";
   const toast = useToast();
   const locations = useApi<{ regions: LocationRegion[] }>("/public/locations");
 
@@ -219,7 +221,7 @@ export default function RegisterPage() {
 
         <p className="mt-6 text-center text-sm text-ink-500">
           Vous avez déjà un compte ?{" "}
-          <Link to="/connexion" className="font-semibold text-teal-700">
+          <Link to={`/connexion${nextQuery}`} className="font-semibold text-teal-700">
             Se connecter
           </Link>
         </p>
