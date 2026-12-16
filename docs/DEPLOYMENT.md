@@ -95,11 +95,54 @@ npx wrangler rollback [version-id]       # retour à la version précédente
 Les migrations D1 sont additives (aucune destruction de colonne). En cas de retour arrière
 applicatif, la base reste compatible avec la version précédente.
 
-## CI/CD
+## CI/CD (Cloudflare Workers Builds)
 
-Le dépôt est rattaché à Cloudflare Workers Builds (déploiement automatique sur `main`).
-La configuration de build doit rester :
+Le dépôt est rattaché à Cloudflare Workers Builds : chaque poussée sur `main` déclenche un build
+puis un déploiement du Worker `zeinange`. Aucun second Worker de prévisualisation n'est autorisé.
 
-- commande de build : `npm ci && npm run build` dans `web/` puis déploiement du Worker ;
-- répertoire racine du Worker : `workers/zeinange-api` ;
-- aucun second Worker de prévisualisation ne doit être créé.
+Réglages attendus dans la console Cloudflare (Workers & Pages → `zeinange` → Settings → Build) :
+
+| Réglage | Valeur |
+|---|---|
+| Branche de production | `main` |
+| Répertoire racine | `/` (racine du dépôt) |
+| Commande de build | `npm ci` (facultatif, voir ci-dessous) |
+| Commande de déploiement | `npx wrangler deploy --config workers/zeinange-api/wrangler.toml` |
+| Version de Node | 20 ou 22 (le build de la PWA ne requiert pas Node 24) |
+
+**Compilation de la PWA garantie par le dépôt.** Le Worker sert `web/dist`, qui n'est pas versionné.
+Pour qu'aucun déploiement ne puisse échouer faute de dossier `web/dist`, `wrangler.toml` déclare un
+crochet de build exécuté par Wrangler lui-même avant l'envoi des assets :
+
+```toml
+[build]
+command = "npm install --no-audit --no-fund && npm run build"
+cwd = "../.."
+```
+
+Conséquences :
+
+- `npx wrangler deploy` (manuel ou via Workers Builds) compile toujours la PWA avant de publier ;
+- la commande de build de la console peut rester vide ou se limiter à `npm ci`, le résultat est identique ;
+- le crochet est idempotent : relancer un déploiement ne casse rien.
+
+Vérification locale du crochet (sans publier) :
+
+```bash
+rm -rf web/dist
+cd workers/zeinange-api && npx wrangler deploy --dry-run --outdir /tmp/zei-dryrun
+ls web/dist    # le dossier doit être recréé par le crochet
+```
+
+## Dépendances et audit npm
+
+`npm audit` doit rester sans vulnérabilité de niveau élevé ou critique.
+
+- État au 16 décembre 2026 : **0 vulnérabilité** (`npm audit --audit-level=moderate` → `found 0 vulnerabilities`).
+- Vulnérabilité corrigée : `tar <= 8.0.1` (gravité élevée, multiples avis GHSA sur l'extraction d'archives),
+  tirée par `@capacitor/cli@7.6.11` → `tar@7.5.24`. Correction : montée de `@capacitor/cli` et
+  `@capacitor/core` en `^9.2.0`, dont la dépendance déclarée est `tar@^8.0.2` (résolu `tar@8.1.9`).
+- `@capacitor/cli@9` exige Node 24 pour les commandes natives (`cap add`, `cap sync`) ; le build de la PWA
+  et le déploiement du Worker n'en dépendent pas.
+- Après toute modification de dépendances : `npm audit --audit-level=moderate`, puis `npm run build`
+  et `npm test` avant de pousser.

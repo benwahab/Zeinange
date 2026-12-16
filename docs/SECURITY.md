@@ -2,8 +2,14 @@
 
 ## Modèle d'authentification
 
-- Mot de passe haché avec SHA-256 + poivre (`AUTH_PEPPER`) et sel par utilisateur, comparaison à temps constant.
-- Session opaque stockée en base (`sessions`) : hachage du jeton, date d'expiration, IP et agent, révocation.
+- Mots de passe dérivés avec **PBKDF2-HMAC-SHA-256**, 210 000 itérations, sel aléatoire de 16 octets
+  par utilisateur et poivre secret global (`AUTH_PEPPER`) appliqué au mot de passe avant dérivation.
+  Clé dérivée de 256 bits, comparaison à temps constant (`constantTimeEqual`).
+  Format stocké : `pbkdf2$sha256$<itérations>$<selHex>$<empreinteHex>` ; le nombre d'itérations est lu
+  depuis l'enregistrement, ce qui permet de le relever sans invalider les comptes existants.
+- Sessions et jetons CSRF : valeur aléatoire de 32 octets, seule son empreinte **SHA-256** est stockée
+  en base (`sessions.token_hash`, `sessions.csrf_hash`) ; l'empreinte sert de clé de recherche, le jeton
+  en clair n'existe que dans le cookie du client. Expiration, IP, agent et révocation sont enregistrés.
 - Cookie `zei_session` : `HttpOnly`, `Secure` en HTTPS, `SameSite=Lax` pour la PWA.
 - Cookie `zei_csrf` + en-tête `X-CSRF-Token` obligatoires sur toute écriture authentifiée par cookie.
 - Clients natifs Capacitor : appel cross-origin autorisé (`ALLOWED_ORIGINS`), cookie `SameSite=None`
