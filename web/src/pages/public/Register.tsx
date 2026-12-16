@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Alert, Button, Card, Field, Input, Select, useToast } from "../../components/ui";
 import { Logo } from "../../components/icons";
 import { errorMessage } from "../../lib/api";
@@ -10,6 +10,7 @@ import type { LocationRegion } from "../../lib/types";
 export default function RegisterPage() {
   const { register } = useSession();
   const navigate = useNavigate();
+  const [params] = useSearchParams();
   const toast = useToast();
   const locations = useApi<{ regions: LocationRegion[] }>("/public/locations");
 
@@ -61,7 +62,8 @@ export default function RegisterPage() {
         consent: true,
       });
       toast.show("Votre compte est créé. Bienvenue chez ZEINANGE.");
-      navigate("/espace", { replace: true });
+      const next = params.get("next");
+      navigate(next && next.startsWith("/") ? next : "/espace", { replace: true });
     } catch (caught) {
       setError(errorMessage(caught));
     } finally {

@@ -133,3 +133,56 @@ export async function verifyWorker(admin: Session, workerId: string): Promise<vo
   });
   if (response.status !== 200) throw new Error(`verifyWorker failed: ${JSON.stringify(response.data)}`);
 }
+
+export interface ClientSession extends Session {
+  userId: string;
+  clientId: string;
+}
+
+/** Crée un compte client par le parcours public d'inscription, puis retourne sa session. */
+export async function registerClient(
+  input: {
+    email: string;
+    full_name: string;
+    phone: string;
+    password?: string;
+    address_line?: string;
+    locality_id?: string;
+  },
+): Promise<ClientSession> {
+  const password = input.password ?? "MotDePasse2026!";
+  const response = await call("/api/auth/register", {
+    method: "POST",
+    body: {
+      email: input.email,
+      full_name: input.full_name,
+      phone: input.phone,
+      password,
+      consent: true,
+      address_line: input.address_line ?? "Quartier Birni, Zinder",
+      locality_id: input.locality_id ?? "loc_zinder",
+    },
+  });
+  if (response.status !== 201) throw new Error(`registerClient failed: ${JSON.stringify(response.data)}`);
+
+  const cookie = ((response.res.headers as unknown as { getSetCookie: () => string[] }).getSetCookie() ?? [])
+    .map((value) => value.split(";")[0])
+    .join("; ");
+  const session: Session = { cookie, csrf: response.data.csrfToken };
+
+  const me = await call("/api/auth/me", { session });
+  if (me.status !== 200) throw new Error(`registerClient me failed: ${JSON.stringify(me.data)}`);
+  const clientId = me.data.client_profile?.id;
+  if (!clientId) throw new Error("registerClient: aucun dossier client créé");
+  return { ...session, userId: me.data.user.id, clientId };
+}
+
+/** Identifiant d'une prestation publiée, à partir de son slug. */
+export async function serviceIdBySlug(slug: string): Promise<string> {
+  const response = await call("/api/public/catalog");
+  const service = (response.data.categories ?? [])
+    .flatMap((category: any) => category.services)
+    .find((item: any) => item.slug === slug);
+  if (!service) throw new Error(`service introuvable: ${slug}`);
+  return service.id;
+}

@@ -2,6 +2,7 @@ import { Link, useParams } from "react-router-dom";
 import { Alert, Button, Card, LoadingBlock, PageHeader } from "../../components/ui";
 import { Icon } from "../../components/icons";
 import { useApi } from "../../lib/useApi";
+import { serviceContent } from "../../lib/serviceContent";
 import type { ServicePublic } from "../../lib/types";
 
 export default function ServiceDetailPage() {
@@ -10,6 +11,7 @@ export default function ServiceDetailPage() {
     slug ? `/public/catalog/${slug}` : null,
   );
   const service = data?.service;
+  const content = serviceContent(service?.slug);
 
   if (loading) {
     return (
@@ -63,8 +65,34 @@ export default function ServiceDetailPage() {
 
       <div className="mt-8 grid gap-4 md:grid-cols-[1.4fr_0.6fr]">
         <Card>
+          <img
+            src={content.illustration}
+            alt=""
+            aria-hidden="true"
+            width={400}
+            height={280}
+            decoding="async"
+            className="mb-5 aspect-[10/7] w-full rounded-2xl bg-mint-50 object-cover"
+          />
           <h2 className="text-lg font-semibold">La prestation</h2>
           <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-ink-700">{service.description}</p>
+
+          <h3 className="mt-6 text-sm font-semibold uppercase tracking-wide text-teal-800">
+            Ce que comprend la prestation
+          </h3>
+          <ul className="mt-3 space-y-2 text-sm text-ink-700">
+            {content.benefits.map((benefit) => (
+              <li key={benefit} className="flex items-start gap-2">
+                <Icon name="check" size={16} className="mt-0.5 shrink-0 text-teal-600" />
+                <span>{benefit}</span>
+              </li>
+            ))}
+          </ul>
+          {content.note ? (
+            <p className="mt-4 rounded-2xl bg-aqua-50 px-3 py-2 text-xs leading-relaxed text-teal-900">
+              {content.note}
+            </p>
+          ) : null}
 
           {service.requirements ? (
             <>

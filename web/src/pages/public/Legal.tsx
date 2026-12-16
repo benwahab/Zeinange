@@ -163,3 +163,70 @@ export function NotFoundPage() {
     </div>
   );
 }
+
+export function ContactPage() {
+  const config = useApi<PublicConfig>("/public/config");
+  const phone = config.data?.support.phone ?? null;
+  const email = config.data?.support.email ?? null;
+
+  return (
+    <div className="mx-auto w-full max-w-2xl px-4 py-10">
+      <h1 className="text-2xl font-bold sm:text-3xl">Nous contacter</h1>
+      <p className="mt-2 text-sm text-ink-600">
+        ZEINANGE accompagne les familles à Zinder au lancement, puis progressivement dans les autres régions du
+        Niger. Pour toute question sur une prestation, une demande en cours ou une facture, contactez-nous.
+      </p>
+
+      <Card className="mt-6">
+        <h2 className="text-lg font-semibold">Coordonnées</h2>
+        {phone || email ? (
+          <ul className="mt-3 space-y-2 text-sm text-ink-700">
+            {phone ? (
+              <li>
+                Téléphone :{" "}
+                <a className="font-semibold text-teal-700" href={`tel:${phone}`}>
+                  {phone}
+                </a>
+              </li>
+            ) : null}
+            {email ? (
+              <li>
+                E-mail :{" "}
+                <a className="font-semibold text-teal-700" href={`mailto:${email}`}>
+                  {email}
+                </a>
+              </li>
+            ) : null}
+          </ul>
+        ) : (
+          <p className="mt-3 text-sm text-ink-600">
+            Les coordonnées officielles seront publiées dès validation par ZEINANGE. En attendant, vous pouvez
+            créer votre compte et envoyer une demande : un conseiller vous contactera à réception.
+          </p>
+        )}
+      </Card>
+
+      <Card className="mt-4">
+        <h2 className="text-lg font-semibold">Une demande à formuler ?</h2>
+        <p className="mt-2 text-sm leading-relaxed text-ink-700">
+          Les demandes de prestation passent par votre espace client : elles y sont enregistrées, suivies et
+          documentées. Créez votre compte pour commencer.
+        </p>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <Link
+            to="/inscription"
+            className="rounded-full bg-teal-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-teal-800"
+          >
+            Créer mon compte
+          </Link>
+          <Link
+            to="/services"
+            className="rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-teal-800 ring-1 ring-teal-700/20 hover:bg-aqua-50"
+          >
+            Voir les services
+          </Link>
+        </div>
+      </Card>
+    </div>
+  );
+}

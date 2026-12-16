@@ -4,6 +4,7 @@ import type { AppEnv } from "../env";
 import { requireAuth } from "../lib/access";
 import { audit } from "../lib/audit";
 import { badRequest, forbidden, notFound, nowIso } from "../lib/http";
+import { generateClientAlerts } from "../lib/reminders";
 import { parseBody } from "../lib/validate";
 
 const router = new Hono<AppEnv>();
@@ -18,7 +19,14 @@ router.get("/overview", async (c) => {
       .bind(userId)
       .first<{ id: string }>();
     if (!client) {
-      return c.json({ role: auth.user.role_code, client_id: null, upcoming: [], recent_requests: [] });
+      return c.json({
+        role: auth.user.role_code,
+        client_id: null,
+        upcoming: [],
+        recent_requests: [],
+        alerts: [],
+        due_invoices: [],
+      });
     }
 
     const upcoming = await c.env.DB.prepare(
@@ -53,12 +61,25 @@ router.get("/overview", async (c) => {
       .bind(client.id, client.id, client.id, client.id, client.id, userId)
       .first<Record<string, number>>();
 
+    const alerts = await generateClientAlerts(c.env, userId, client.id);
+    const dueInvoices = await c.env.DB.prepare(
+      `SELECT id, reference, status, total, amount_paid, currency, due_at
+         FROM invoices
+        WHERE client_id = ? AND status IN ('issued','partially_paid')
+        ORDER BY (due_at IS NULL), due_at
+        LIMIT 5`,
+    )
+      .bind(client.id)
+      .all<Record<string, unknown>>();
+
     return c.json({
       role: auth.user.role_code,
       client_id: client.id,
       counts: counts ?? {},
       upcoming: upcoming.results ?? [],
       recent_requests: requests.results ?? [],
+      alerts,
+      due_invoices: dueInvoices.results ?? [],
     });
   }
 
@@ -139,6 +160,30 @@ router.get("/overview", async (c) => {
     counts: counts ?? {},
     today: upcoming.results ?? [],
   });
+});
+
+/** Alertes et échéances du client connecté : générées à la demande, dédupliquées en base. */
+router.get("/alerts", async (c) => {
+  const auth = requireAuth(c);
+  if (auth.user.data_scope !== "self") return c.json({ alerts: [], due_invoices: [] });
+
+  const client = await c.env.DB.prepare("SELECT id FROM clients WHERE user_id = ?")
+    .bind(auth.user.id)
+    .first<{ id: string }>();
+  if (!client) return c.json({ alerts: [], due_invoices: [] });
+
+  const alerts = await generateClientAlerts(c.env, auth.user.id, client.id);
+  const dueInvoices = await c.env.DB.prepare(
+    `SELECT id, reference, status, total, amount_paid, currency, due_at
+       FROM invoices
+      WHERE client_id = ? AND status IN ('issued','partially_paid')
+      ORDER BY (due_at IS NULL), due_at
+      LIMIT 10`,
+  )
+    .bind(client.id)
+    .all<Record<string, unknown>>();
+
+  return c.json({ alerts, due_invoices: dueInvoices.results ?? [], now: nowIso() });
 });
 
 router.get("/me/assignments", async (c) => {

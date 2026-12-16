@@ -18,7 +18,8 @@ router.get("/invoices", async (c) => {
 
   const rows = await c.env.DB.prepare(
     `SELECT inv.id, inv.reference, inv.status, inv.total, inv.amount_paid, inv.currency, inv.issued_at,
-            inv.due_at, inv.created_at, cl.full_name AS client_name, b.reference AS booking_reference
+            inv.due_at, inv.created_at, cl.full_name AS client_name, b.reference AS booking_reference,
+            b.recurrence AS recurrence
        FROM invoices inv
        JOIN clients cl ON cl.id = inv.client_id
        LEFT JOIN bookings b ON b.id = inv.booking_id

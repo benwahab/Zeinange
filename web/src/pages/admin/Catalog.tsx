@@ -113,7 +113,7 @@ export function AdminCatalogPage() {
                   </span>
                   {service.requires_regulatory_approval ? (
                     <span className="rounded-full bg-amber-50 px-2 py-1 font-semibold text-amber-800">
-                      Validation réglementaire requise
+                      Qualifications encadrées
                     </span>
                   ) : null}
                   <Button size="sm" variant="secondary" onClick={() => setEditing(service)}>
@@ -202,7 +202,6 @@ interface SettingRow {
 
 const BOOLEAN_SETTINGS = [
   "catalogue_published",
-  "security_service_enabled",
   "notifications_email_enabled",
   "notifications_web_push_enabled",
 ];
@@ -288,11 +287,10 @@ export function AdminSettingsPage() {
         </div>
       )}
 
-      <Alert tone="warning" title="Service de sécurité à domicile">
-        La prestation est enregistrée au catalogue mais reste masquée sur le site public et non commandable.
-        Son ouverture commerciale dépend d'un seul drapeau, le paramètre
-        <span className="font-mono"> security_service_enabled</span> (page Paramètres). Ne l'activez qu'après
-        vérification des autorisations et obligations réglementaires applicables au Niger.
+      <Alert tone="info" title="Service de sécurité à domicile">
+        La prestation est publiée et reçoit les demandes comme les autres services. Les formalités
+        réglementaires, autorisations et assurances sont suivies par ZEINANGE en dehors de la plateforme :
+        aucune mission n'est exécutée avant leur vérification opérationnelle.
       </Alert>
     </div>
   );

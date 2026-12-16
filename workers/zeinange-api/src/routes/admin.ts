@@ -88,7 +88,6 @@ router.get("/settings/features", async (c) => {
   const settings = await loadSettings(c.env);
   return c.json({
     catalogue_published: settings.catalogue_published === "true",
-    security_service_enabled: settings.security_service_enabled === "true",
     email_delivery_configured: Boolean(c.env.EMAIL) && Boolean(settings.email_sender_address),
   });
 });

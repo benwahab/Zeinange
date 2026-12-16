@@ -10,17 +10,18 @@ ce qui reste à faire, et ce qui attend une décision non technique.
 | Worker `zeinange` (API + PWA) | déployé | `npx wrangler deploy` → version `8452e3f1` (API Cloudflare : `workers/scripts/zeinange/deployments`) |
 | Base D1 `zeinange-db` | schéma + données de référence appliqués | `wrangler d1 migrations apply --remote` |
 | R2 `zeinange-documents` | bucket privé lié | reliquat `env.DOCUMENTS` confirmé au déploiement |
-| Migrations | `0001_init.sql`, `0002_seed_reference.sql`, `0003_email_and_catalog_availability.sql` | rejouables, idempotentes par suivi wrangler |
-| Tests automatisés | 54 tests Vitest (6 fichiers) | `npx vitest run` |
+| Migrations | `0001_init.sql`, `0002_seed_reference.sql`, `0003_email_and_catalog_availability.sql`, `0004_client_space.sql`, `0005_security_service_open.sql` | rejouables, idempotentes par suivi wrangler |
+| Tests automatisés | 58 tests Vitest (7 fichiers) | `npx vitest run` |
 | Compilation avant déploiement | crochet `[build]` de `wrangler.toml` (`npm run build`) | vérifié sur clone propre, voir `docs/DEPLOYMENT.md` |
 | Typecheck API / frontend | aucun diagnostic | `npx tsc --noEmit` |
-| Build PWA | 447 Ko JS (120 Ko gzip), 46 Ko CSS | `npm run build` |
+| Build PWA | 468 Ko JS (125 Ko gzip), 47 Ko CSS | `npm run build` |
 | E-mails transactionnels | file `email_outbox`, jetons hachés SHA-256, envoi via binding Cloudflare `send_email` | `test/email.test.ts` |
 
 ## 2. Parcours fonctionnels opérationnels
 
-1. **Demande publique** — formulaire en 3 étapes, consentement, anti-abus par IP, création du dossier
-   client et de la demande, référence `ZEI-DEM-…`.
+1. **Demande authentifiée** — le visiteur consulte le catalogue, puis crée un compte client (`?next=`
+   honoré) ; la demande est déposée depuis `/demande` par le client connecté, rattachée à son dossier,
+   avec référence `ZEI-DEM-…`. `POST /api/public/requests` est fermé (401 « compte nécessaire »).
 2. **Instruction** — file de demandes filtrable, changement de statut, qualification du dossier client,
    création de devis multi-lignes avec total calculé côté serveur.
 3. **Conversion** — devis accepté → réservation `ZEI-RES-…` avec date, durée et montant, notification au client.
@@ -31,7 +32,8 @@ ce qui reste à faire, et ce qui attend une décision non technique.
 6. **Facturation** — facture brouillon → émise → paiements partiels → payée, synthèse facturé/encaissé/reste.
 7. **Administration** — clients, proches, intervenants (vérification, suspension), agences, catalogue,
    utilisateurs et rôles, réclamations, journal d'audit, paramètres.
-8. **Portail client** — demandes, prestations, proches, factures, profil, évaluation d'une prestation terminée.
+8. **Espace client** — tableau de bord (compteurs, alertes et rappels, prochaines prestations), demandes,
+   historique, prestations, proches, factures, profil, évaluation d'une prestation terminée.
 9. **PWA** — installable, manifeste, service worker versionné, page hors ligne, aucune mise en cache des
    réponses `/api`.
 
@@ -39,15 +41,17 @@ ce qui reste à faire, et ce qui attend une décision non technique.
 
 | Exigence | État |
 |---|---|
-| Présentation du service dans le catalogue | rédigée et enregistrée (catégorie et prestation actives) ; **masquée du site public** tant que le drapeau est fermé |
-| Demande et devis | possibles techniquement, refusés avec un code 409 tant que le drapeau est fermé |
+| Présentation du service dans le catalogue | publiée : catégorie et prestation actives, visibles sur `/services` et `/services/agent-securite-domicile` |
+| Demande et devis | ouverts : `POST /api/requests` accepte la prestation comme les autres (décision 2.3) |
 | Accès restreint à l'adresse d'intervention | appliqué : adresse et consignes de sécurité uniquement pour les porteurs de `interventions.read` du périmètre et l'intervenant affecté |
 | Dates, horaires, durée de mission | pris en charge par la réservation et l'intervention |
-| Activation par l'administration | **un seul drapeau** : `security_service_enabled` (page Paramètres). Testé dans les deux sens |
+| Marqueur réglementaire | `requires_regulatory_approval = 1` conservé à titre **informatif** : badge interne « Qualifications encadrées » et encart public « Qualifications exigées ». Il ne filtre plus le catalogue et ne bloque aucune demande |
+| Paramètre d'ouverture | **supprimé** (migration `0005`) : plus aucun réglage ne permet de masquer la prestation |
 
-**Décision attendue (non technique)** : vérification des autorisations et obligations réglementaires
-applicables au Niger avant activation commerciale. Le drapeau est le seul point de bascule ; il vaut
-`false` par défaut et n'est jamais modifié par une migration.
+**Décision appliquée (révision 2.3)** : les formalités réglementaires, autorisations et assurances sont
+traitées physiquement par ZEINANGE auprès des autorités compétentes. Elles ne bloquent ni la publication
+du service ni la réception d'une demande ; aucune mission n'est exécutée avant leur vérification
+opérationnelle, responsabilité qui reste hors plateforme.
 
 ## 4. Limites connues et travaux restants
 
@@ -130,4 +134,42 @@ Contrôles du lot e-mails (version `5225ff50`, migration `0003` appliquée sur `
 | `/mot-de-passe-oublie`, `/reinitialiser-mot-de-passe`, `/verifier-email` | 200 `text/html` (routes PWA) |
 | Tables `email_outbox`, `email_tokens` | présentes, vides (0 ligne) |
 | `notifications` | contrainte `channel` sans `sms` |
-| Paramètre `security_service_enabled` | `false` ; `notifications_sms_enabled` supprimé |
+| Paramètre `security_service_enabled` | supprimé par la migration `0005` ; `notifications_sms_enabled` supprimé depuis `0003` |
+
+## 8. Espace client et parcours authentifié (lot du 16 décembre 2026)
+
+| Fonction | État | Détail |
+|---|---|---|
+| Demande rattachée à un compte | opérationnelle | `POST /api/requests` avec session client : dossier client créé si absent, prestation vérifiée publiée, référence `ZEI-DEM-…` |
+| Formulaire public historique | **fermé** | `POST /api/public/requests` répond 401 « Un compte client est nécessaire pour envoyer une demande » |
+| Tableau de bord client | opérationnel | `/api/me/overview` : demandes en cours, prestations à venir et terminées, solde dû, alertes, prochaines prestations |
+| Alertes et rappels | opérationnels | `src/lib/reminders.ts` : rappel de prestation (≤ 2 jours), rappel mensuel sans prestation planifiée, facture à échéance, facture échue ; exposés par `/api/me/overview` et `/api/me/alerts`, jamais stockés |
+| Pages client | opérationnelles | `/espace` (tableau de bord), `/espace/demandes`, `/espace/historique`, `/espace/prestations`, `/espace/factures`, `/espace/proches`, `/espace/profil` |
+| Factures client | opérationnelles | échéance, périodicité et référence de prestation remontées par `/api/invoices`, badge « Échue », prochaine échéance en tête de page |
+| Inscription avec retour | opérationnelle | `?next=` conservé à travers `/inscription` et `/connexion` |
+| Page d'accueil | opérationnelle | illustrations SVG locales (`/illustrations/*.svg`), six domaines, parcours en 6 étapes, tarification annoncée « sur devis » |
+| Fiches prestations | opérationnelles | contenu éditorial par prestation (`web/src/lib/serviceContent.ts`), appel à créer un compte pour demander |
+| Page contact | opérationnelle | `/contact` : téléphone, WhatsApp et e-mail issus de `/api/public/config` (masqués si non configurés) |
+
+Base de données : migration `0004_client_space.sql` (index de consultation des demandes, prestations et
+factures par client). Aucune donnée métier fabriquée : tarifs, agréments et coordonnées restent
+configurables via les paramètres d'administration.
+
+### 8.1 Vérifications du lot (Worker local, base D1 locale, même build que la production)
+
+| Étape | Résultat observé |
+|---|---|
+| `POST /api/auth/register` | 201, session client créée, jeton CSRF émis |
+| `GET /api/auth/me` | 200, rôle `client`, profil client présent |
+| `GET /api/public/catalog` | 200, 6 prestations publiées, service de sécurité à domicile compris |
+| `POST /api/requests` (session client) | 201, `ZEI-DEM-2026-A4BYBX`, bénéficiaire et localité enregistrés |
+| `GET /api/requests` | 200, la demande apparaît avec statut `submitted` |
+| `GET /api/me/overview` | 200, `open_requests: 1`, `unread: 1` |
+| `POST /api/public/requests` sans session | refusé (401 sans cookie, 403 jeton CSRF absent avec cookie) |
+| `npx vitest run` | 58 tests, 7 fichiers, tous verts |
+| `tsc --noEmit` (API et PWA) | aucun diagnostic |
+| `npm run build` (PWA) | build production réussi |
+
+Limite de vérification : la validation visuelle a été faite sur la page d'accueil et les fiches
+prestations ; les écrans de l'espace client ont été vérifiés par leurs appels API et par les tests
+automatisés, pas par capture d'écran (session de navigateur de l'agent interrompue pendant le lot).

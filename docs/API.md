@@ -16,7 +16,7 @@ pour la PWA ; en-tête `Authorization: Bearer <jeton>` pour les clients natifs C
 | GET | `/api/public/catalog/:slug` | fiche prestation publiée |
 | GET | `/api/public/locations` | régions et localités |
 | GET | `/api/public/stats` | chiffres publics agrégés |
-| POST | `/api/public/requests` | demande de prestation (consentement, anti-abus, création du dossier client) |
+| POST | `/api/public/requests` | **fermé** : renvoie 401 « Un compte client est nécessaire pour envoyer une demande » ; la création se fait via `POST /api/requests` |
 | POST | `/api/auth/register` | création d'un compte client |
 | POST | `/api/auth/login` | connexion |
 | POST | `/api/auth/bootstrap` | création du premier super administrateur (en-tête `X-Setup-Token`) |
@@ -29,7 +29,8 @@ pour la PWA ; en-tête `Authorization: Bearer <jeton>` pour les clients natifs C
 | POST | `/api/auth/logout` | déconnexion et révocation de la session |
 | POST | `/api/auth/password` | changement de mot de passe |
 | PATCH | `/api/auth/profile` | nom et téléphone |
-| GET | `/api/me/overview` | tableau de bord selon le rôle |
+| GET | `/api/me/overview` | tableau de bord selon le rôle (compteurs, alertes, factures à échéance pour un client) |
+| GET | `/api/me/alerts` | alertes calculées du client connecté (rappel de prestation, rappel mensuel, échéance de facture) |
 | GET | `/api/me/assignments` | affectations de l'intervenant connecté |
 | GET | `/api/me/worker` | profil intervenant, disponibilités, absences |
 | PATCH | `/api/me/worker` | mise à jour du profil intervenant |
@@ -51,7 +52,7 @@ pour la PWA ; en-tête `Authorization: Bearer <jeton>` pour les clients natifs C
 |---|---|---|
 | GET | `/api/requests` | `requests.read` |
 | GET | `/api/requests/:id` | `requests.read` |
-| POST | `/api/requests` | `requests.write` |
+| POST | `/api/requests` | `requests.write` — une session client suffit : la demande est rattachée à son dossier, la prestation doit être publiée (`is_published`) |
 | PATCH | `/api/requests/:id/status` | `requests.review` |
 | POST | `/api/requests/:id/qualify` | `requests.review` — crée ou rattache le dossier client |
 | POST | `/api/requests/:id/convert` | `bookings.write` — conversion en réservation |

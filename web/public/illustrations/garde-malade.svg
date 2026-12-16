@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 280" role="img" aria-label="Présence de nuit auprès d'une personne alitée, sans acte médical">
+  <rect width="400" height="280" rx="32" fill="#f3fdf8"/>
+  <circle cx="88" cy="76" r="50" fill="#dcfbf4"/>
+  <circle cx="330" cy="208" r="44" fill="#e6fbf0"/>
+
+  <g fill="none" stroke="#0f766e" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M74 172h216a14 14 0 0 1 14 14v20H74Z" fill="#ffffff"/>
+    <path d="M74 206v26M304 206v26"/>
+    <path d="M98 172v-30h56v30" fill="#dcfbf4"/>
+  </g>
+
+  <path d="M196 128c0-13 10-22 22-22s22 9 22 22c0 17-22 33-22 33s-22-16-22-33Z" fill="#2dd4bf" opacity="0.85"/>
+
+  <g fill="none" stroke="#115e59" stroke-width="8" stroke-linecap="round">
+    <path d="M320 96v-34"/>
+    <path d="M320 62h44"/>
+    <path d="M336 62v16"/>
+    <circle cx="336" cy="94" r="16" fill="#5eead4" stroke="none"/>
+  </g>
+
+  <g fill="#0f766e" opacity="0.25">
+    <circle cx="122" cy="80" r="5"/>
+    <circle cx="152" cy="66" r="4"/>
+    <circle cx="176" cy="88" r="3"/>
+  </g>
+</svg>

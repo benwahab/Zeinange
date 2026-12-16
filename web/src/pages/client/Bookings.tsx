@@ -4,7 +4,7 @@ import { useApi } from "../../lib/useApi";
 import { useSession } from "../../lib/session";
 import { api, errorMessage } from "../../lib/api";
 import { formatDate, formatDateTime, formatMoney } from "../../lib/format";
-import type { BookingRow, Paged, RequestRow } from "../../lib/types";
+import type { BookingRow, Invoice, Paged } from "../../lib/types";
 import { ErrorPanel } from "../../components/data";
 import {
   Alert,
@@ -23,96 +23,6 @@ import {
 } from "../../components/ui";
 import { Icon } from "../../components/icons";
 import { EmailVerificationNotice } from "../../components/EmailVerificationNotice";
-
-// ------------------------------------------------------------------ demandes
-
-export function ClientRequestsPage() {
-  const [status, setStatus] = useState("");
-  const requests = useApi<Paged<RequestRow>>(`/requests?pageSize=50${status ? `&status=${status}` : ""}`);
-
-  return (
-    <div className="space-y-5">
-      <PageHeader
-        title="Mes demandes"
-        subtitle="Suivez l'instruction de vos demandes et les devis associés."
-        actions={
-          <Link to="/demande">
-            <Button>
-              <Icon name="plus" size={16} /> Nouvelle demande
-            </Button>
-          </Link>
-        }
-      />
-
-      <div className="flex flex-wrap items-center gap-2">
-        {[
-          { value: "", label: "Toutes" },
-          { value: "submitted", label: "Reçues" },
-          { value: "under_review", label: "En instruction" },
-          { value: "quoted", label: "Devis transmis" },
-          { value: "accepted", label: "Acceptées" },
-        ].map((option) => (
-          <button
-            key={option.value}
-            type="button"
-            onClick={() => setStatus(option.value)}
-            className={`rounded-full px-4 py-2 text-sm font-medium ${
-              status === option.value ? "bg-teal-700 text-white" : "bg-white text-ink-700 shadow-sm"
-            }`}
-          >
-            {option.label}
-          </button>
-        ))}
-      </div>
-
-      {requests.loading ? (
-        <LoadingBlock />
-      ) : requests.error ? (
-        <ErrorPanel message={requests.error} />
-      ) : (requests.data?.items.length ?? 0) === 0 ? (
-        <EmptyState
-          title="Aucune demande"
-          description="Vos demandes apparaîtront ici avec leur statut et leur référence."
-          action={
-            <Link to="/demande">
-              <Button>Créer une demande</Button>
-            </Link>
-          }
-        />
-      ) : (
-        <ul className="grid gap-3 md:grid-cols-2">
-          {requests.data!.items.map((request) => (
-            <li key={request.id}>
-              <Card className="h-full">
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <p className="text-sm font-semibold text-ink-900">{request.service_name}</p>
-                    <p className="text-xs text-ink-500">{request.reference}</p>
-                  </div>
-                  <StatusPill status={request.status} />
-                </div>
-                <dl className="mt-3 space-y-1 text-xs text-ink-600">
-                  <div className="flex justify-between gap-2">
-                    <dt>Reçue le</dt>
-                    <dd>{formatDateTime(request.created_at)}</dd>
-                  </div>
-                  <div className="flex justify-between gap-2">
-                    <dt>Début souhaité</dt>
-                    <dd>{request.preferred_start_at ? formatDateTime(request.preferred_start_at) : "À définir"}</dd>
-                  </div>
-                  <div className="flex justify-between gap-2">
-                    <dt>Bénéficiaire</dt>
-                    <dd>{request.beneficiary_name ?? "—"}</dd>
-                  </div>
-                </dl>
-              </Card>
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
-  );
-}
 
 // ------------------------------------------------------------------ réservations
 
@@ -534,18 +444,6 @@ export function ClientBeneficiariesPage() {
 
 // ------------------------------------------------------------------ factures
 
-interface Invoice {
-  id: string;
-  reference: string;
-  status: string;
-  total: number;
-  amount_paid: number;
-  currency: string;
-  issued_at: string | null;
-  due_at: string | null;
-  created_at: string;
-}
-
 export function ClientInvoicesPage() {
   const invoices = useApi<Paged<Invoice>>("/invoices?pageSize=50");
 
@@ -554,6 +452,12 @@ export function ClientInvoicesPage() {
     0,
   );
 
+  const nextDue = (invoices.data?.items ?? [])
+    .filter((invoice) => invoice.status === "issued" || invoice.status === "partially_paid")
+    .map((invoice) => invoice.due_at)
+    .filter((value): value is string => !!value)
+    .sort()[0];
+
   return (
     <div className="space-y-5">
       <PageHeader title="Mes factures" subtitle="Factures émises par ZEINANGE et suivi des règlements." />
@@ -561,7 +465,12 @@ export function ClientInvoicesPage() {
       <div className="grid gap-4 sm:grid-cols-3">
         <StatCard label="Factures" value={invoices.data?.items.length ?? 0} tone="mint" />
         <StatCard label="Solde à régler" value={formatMoney(outstanding)} tone={outstanding > 0 ? "rose" : "mint"} />
-        <StatCard label="Devise" value="XOF" tone="sand" hint="Franc CFA" />
+        <StatCard
+          label="Prochaine échéance"
+          value={nextDue ? formatDate(nextDue) : "Aucune"}
+          tone="sand"
+          hint={nextDue ? "Date de règlement indiquée sur la facture" : undefined}
+        />
       </div>
 
       {invoices.loading ? (
@@ -588,8 +497,22 @@ export function ClientInvoicesPage() {
                     <p className="text-xs text-ink-500">
                       Réglé : {formatMoney(invoice.amount_paid, invoice.currency)}
                     </p>
+                    {invoice.recurrence ? (
+                      <p className="text-xs text-ink-500">Périodicité : {invoice.recurrence}</p>
+                    ) : null}
+                    {invoice.booking_reference ? (
+                      <p className="text-xs text-ink-500">Prestation : {invoice.booking_reference}</p>
+                    ) : null}
                   </div>
-                  <StatusPill status={invoice.status} />
+                  <div className="flex items-center gap-2">
+                    {invoice.due_at && new Date(invoice.due_at) < new Date() &&
+                    (invoice.status === "issued" || invoice.status === "partially_paid") ? (
+                      <span className="rounded-full bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-800">
+                        Échue
+                      </span>
+                    ) : null}
+                    <StatusPill status={invoice.status} />
+                  </div>
                 </div>
               </Card>
             </li>

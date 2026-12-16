@@ -1,17 +1,28 @@
 import { Link } from "react-router-dom";
 import { useApi } from "../../lib/useApi";
 import { useSession } from "../../lib/session";
-import { formatDateTime, formatMoney, statusLabel } from "../../lib/format";
-import type { BookingRow, RequestRow } from "../../lib/types";
+import { formatDate, formatDateTime, formatMoney, statusLabel } from "../../lib/format";
+import { requestNextStep } from "../../lib/requestStatus";
+import type { BookingRow, Invoice, RequestRow } from "../../lib/types";
 import { NotificationPanel } from "../../components/data";
 import { Button, Card, EmptyState, LoadingBlock, PageHeader, StatCard, StatusPill } from "../../components/ui";
 import { Icon } from "../../components/icons";
+
+interface ClientAlert {
+  key: string;
+  type: string;
+  title: string;
+  body: string;
+  due_at: string | null;
+}
 
 interface Overview {
   role: string;
   counts: Record<string, number>;
   upcoming: BookingRow[];
   recent_requests: RequestRow[];
+  alerts: ClientAlert[];
+  due_invoices: Invoice[];
 }
 
 export default function ClientDashboard() {
@@ -26,6 +37,9 @@ export default function ClientDashboard() {
   const counts = overview.data?.counts ?? {};
   const upcoming = overview.data?.upcoming ?? [];
   const requests: RequestRow[] = overview.data?.recent_requests ?? [];
+  const alerts = overview.data?.alerts ?? [];
+  const dueInvoices = overview.data?.due_invoices ?? [];
+  const attention = alerts.length + dueInvoices.length;
 
   return (
     <div className="space-y-6">
@@ -52,6 +66,66 @@ export default function ClientDashboard() {
           tone={(counts.outstanding_amount ?? 0) > 0 ? "rose" : "mint"}
         />
       </div>
+
+      <Card>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-sm font-semibold uppercase tracking-wide text-teal-800">
+            Alertes et échéances
+          </h2>
+          <Link to="/espace/factures" className="text-xs font-semibold text-teal-700">
+            Mes factures
+          </Link>
+        </div>
+
+        {attention === 0 ? (
+          <p className="mt-3 text-sm text-ink-500">
+            Aucune échéance en cours. Les rappels de prestation et les échéances de facture apparaîtront ici.
+          </p>
+        ) : (
+          <div className="mt-3 space-y-3">
+            {alerts.map((alert) => (
+              <div
+                key={alert.key}
+                className="flex items-start gap-3 rounded-2xl bg-aqua-50 px-4 py-3 text-sm text-teal-900"
+              >
+                <Icon name="bell" size={18} className="mt-0.5 shrink-0" />
+                <div>
+                  <p className="font-semibold">{alert.title}</p>
+                  <p className="text-xs leading-relaxed">{alert.body}</p>
+                </div>
+              </div>
+            ))}
+
+            {dueInvoices.map((invoice) => {
+              const remaining = Math.max(0, invoice.total - invoice.amount_paid);
+              const overdue = !!invoice.due_at && new Date(invoice.due_at) < new Date();
+              return (
+                <div
+                  key={invoice.id}
+                  className={`flex flex-wrap items-center justify-between gap-2 rounded-2xl px-4 py-3 text-sm ${
+                    overdue ? "bg-rose-50 text-rose-900" : "bg-amber-50 text-amber-900"
+                  }`}
+                >
+                  <div>
+                    <p className="font-semibold">
+                      Facture {invoice.reference}
+                      {overdue ? " — échue" : ""}
+                    </p>
+                    <p className="text-xs">
+                      {formatMoney(remaining, invoice.currency)} à régler
+                      {invoice.due_at ? ` · échéance ${formatDate(invoice.due_at)}` : ""}
+                      {invoice.recurrence ? ` · ${invoice.recurrence}` : ""}
+                    </p>
+                  </div>
+                  <Link to="/espace/factures" className="text-xs font-semibold underline">
+                    Voir
+                  </Link>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </Card>
 
       <div className="grid gap-4 lg:grid-cols-[1.6fr_1fr]">
         <Card>
@@ -118,6 +192,7 @@ export default function ClientDashboard() {
                   <p className="text-xs text-ink-500">
                     {request.reference} · {formatDateTime(request.created_at)}
                   </p>
+                  <p className="mt-1 text-xs text-ink-600">{requestNextStep(request.status)}</p>
                 </div>
                 <div className="flex items-center gap-3">
                   <span className="text-xs text-ink-500">{statusLabel(request.status)}</span>

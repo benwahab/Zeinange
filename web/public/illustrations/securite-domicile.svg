@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 280" role="img" aria-label="Maison protégée, bouclier de prévention">
+  <rect width="400" height="280" rx="32" fill="#f3fdf8"/>
+  <circle cx="96" cy="82" r="50" fill="#dcfbf4"/>
+  <circle cx="322" cy="206" r="44" fill="#e6fbf0"/>
+
+  <g fill="none" stroke="#0f766e" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M92 138l58-46 58 46"/>
+    <path d="M104 132h92v78H104Z" fill="#ffffff"/>
+    <path d="M136 210v-38h28v38" fill="#dcfbf4"/>
+  </g>
+
+  <g>
+    <path d="M276 76l52 20v40c0 32-22 54-52 66-30-12-52-34-52-66V96l52-20Z" fill="#0f766e"/>
+    <path d="M254 132l16 16 26-30" fill="none" stroke="#e6fbf0" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <g fill="#2dd4bf">
+    <circle cx="330" cy="112" r="7"/>
+    <circle cx="348" cy="140" r="5"/>
+  </g>
+</svg>

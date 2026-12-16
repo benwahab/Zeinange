@@ -36,7 +36,6 @@ export async function featureEnabled(env: Env, key: string): Promise<boolean> {
 
 export const SETTINGS_WRITABLE = new Set([
   "catalogue_published",
-  "security_service_enabled",
   "support_phone",
   "support_email",
   "legal_company_name",

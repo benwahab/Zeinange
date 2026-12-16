@@ -80,4 +80,5 @@ cd workers/zeinange-api && npx wrangler deploy
   annoncer un envoi qui n'a pas eu lieu. Les jetons (vérification, réinitialisation) ne sont stockés qu'en
   SHA-256 ; la valeur en clair n'existe que dans le message.
 - Le service de sécurité à domicile est actif au catalogue mais `requires_regulatory_approval = 1` : sa
-  publication dépend du seul paramètre `security_service_enabled`. Ne pas le passer à `true` dans une migration.
+  publication ne dépend d'aucun paramètre : le service est publié et commandable (décision 2.3). Le
+  marqueur `requires_regulatory_approval` reste informatif et ne doit pas servir de verrou.

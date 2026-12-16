@@ -40,7 +40,7 @@ export interface PublicConfig {
     privacy_policy_version: string | null;
     terms_version: string | null;
   };
-  flags: { catalogue_published: boolean; security_service_enabled: boolean };
+  flags: { catalogue_published: boolean };
   notifications: { email: boolean; web_push: boolean };
   currency: string;
 }
@@ -101,4 +101,19 @@ export interface NotificationRow {
   status: string;
   created_at: string;
   data: Record<string, unknown> | null;
+}
+
+export interface Invoice {
+  id: string;
+  reference: string;
+  status: string;
+  total: number;
+  amount_paid: number;
+  currency: string;
+  issued_at: string | null;
+  due_at: string | null;
+  created_at: string;
+  client_name?: string | null;
+  booking_reference?: string | null;
+  recurrence?: string | null;
 }

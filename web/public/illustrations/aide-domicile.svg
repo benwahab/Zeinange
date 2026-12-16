@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 280" role="img" aria-label="Entretien du domicile, panier et balai">
+  <rect width="400" height="280" rx="32" fill="#f2fdfb"/>
+  <circle cx="312" cy="78" r="52" fill="#dcfbf4"/>
+  <circle cx="86" cy="208" r="44" fill="#e6fbf0"/>
+
+  <g fill="none" stroke="#0f766e" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M118 148h84l-10 76h-64Z" fill="#ffffff"/>
+    <path d="M132 148c0-10 8-18 18-18h22c10 0 18 8 18 18"/>
+    <path d="M236 96l-26 132" />
+    <path d="M214 202c22-6 34 6 38 22-20 8-34-2-38-22Z" fill="#5eead4" stroke="none"/>
+  </g>
+
+  <g fill="none" stroke="#115e59" stroke-width="7" stroke-linecap="round">
+    <path d="M268 96h64v48a18 18 0 0 1-18 18h-28a18 18 0 0 1-18-18Z" fill="#dcfbf4"/>
+    <path d="M284 96v-16h32v16"/>
+  </g>
+
+  <g fill="#2dd4bf">
+    <circle cx="300" cy="200" r="7"/>
+    <circle cx="322" cy="224" r="5"/>
+  </g>
+</svg>

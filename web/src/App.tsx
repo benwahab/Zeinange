@@ -13,7 +13,7 @@ import RegisterPage from "./pages/public/Register";
 import ForgotPasswordPage from "./pages/public/ForgotPassword";
 import ResetPasswordPage from "./pages/public/ResetPassword";
 import VerifyEmailPage from "./pages/public/VerifyEmail";
-import { NotFoundPage, PrivacyPage, TermsPage } from "./pages/public/Legal";
+import { ContactPage, NotFoundPage, PrivacyPage, TermsPage } from "./pages/public/Legal";
 
 import ClientDashboard from "./pages/client/Dashboard";
 import {
@@ -21,8 +21,9 @@ import {
   ClientBookingsPage,
   ClientInvoicesPage,
   ClientProfilePage,
-  ClientRequestsPage,
 } from "./pages/client/Bookings";
+import { ClientRequestsPage } from "./pages/client/Requests";
+import { ClientHistoryPage } from "./pages/client/History";
 
 import { WorkerDashboardPage, WorkerMissionsPage } from "./pages/worker/Dashboard";
 import { WorkerInterventionsPage } from "./pages/worker/Work";
@@ -40,6 +41,7 @@ const CLIENT_NAV: NavItem[] = [
   { to: "/espace/demandes", label: "Demandes", icon: "clipboard" },
   { to: "/espace/reservations", label: "Prestations", icon: "calendar" },
   { to: "/espace/factures", label: "Factures", icon: "wallet" },
+  { to: "/espace/historique", label: "Historique", icon: "clock" },
   { to: "/espace/proches", label: "Mes proches", icon: "users" },
   { to: "/espace/profil", label: "Profil", icon: "settings" },
 ];
@@ -80,7 +82,8 @@ function RequireAuth({ roles, children }: { roles: string[]; children: ReactNode
     );
   }
   if (status !== "authenticated" || !me) {
-    return <Navigate to={`/connexion?next=${encodeURIComponent(location.pathname)}`} replace />;
+    const target = `${location.pathname}${location.search}`;
+    return <Navigate to={`/connexion?next=${encodeURIComponent(target)}`} replace />;
   }
   if (!roles.includes(me.user.role_code)) {
     return <Navigate to={homePath(me)} replace />;
@@ -149,8 +152,18 @@ export default function App() {
       <Route
         path="/demande"
         element={
+          <RequireAuth roles={["client"]}>
+            <PublicLayout>
+              <RequestPage />
+            </PublicLayout>
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/contact"
+        element={
           <PublicLayout>
-            <RequestPage />
+            <ContactPage />
           </PublicLayout>
         }
       />
@@ -218,6 +231,14 @@ export default function App() {
         element={
           <ClientSpace title="Mes prestations">
             <ClientBookingsPage />
+          </ClientSpace>
+        }
+      />
+      <Route
+        path="/espace/historique"
+        element={
+          <ClientSpace title="Mon historique">
+            <ClientHistoryPage />
           </ClientSpace>
         }
       />

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 280" role="img" aria-label="Berceau et douceur autour du nourrisson">
+  <rect width="400" height="280" rx="32" fill="#f3fdf8"/>
+  <circle cx="104" cy="78" r="48" fill="#dcfbf4"/>
+  <circle cx="324" cy="200" r="42" fill="#e6fbf0"/>
+
+  <g fill="none" stroke="#0f766e" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M112 168h176a16 16 0 0 1 16 16v10a34 34 0 0 1-34 34H130a34 34 0 0 1-34-34v-10a16 16 0 0 1 16-16Z" fill="#ffffff"/>
+    <path d="M96 214c22 16 58 16 80 0"/>
+    <path d="M124 228l-14 24M276 228l14 24"/>
+    <path d="M148 168c0-16 12-28 28-28h48c16 0 28 12 28 28" fill="#dcfbf4"/>
+  </g>
+
+  <circle cx="200" cy="140" r="16" fill="#2dd4bf"/>
+
+  <g stroke="#115e59" stroke-width="6" stroke-linecap="round" fill="none">
+    <path d="M318 92l4 12 12 4-12 4-4 12-4-12-12-4 12-4Z" fill="#5eead4" stroke="none"/>
+    <path d="M268 62l3 8 8 3-8 3-3 8-3-8-8-3 8-3Z" fill="#2dd4bf" stroke="none"/>
+  </g>
+</svg>

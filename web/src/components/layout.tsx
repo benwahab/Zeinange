@@ -18,6 +18,7 @@ const PUBLIC_LINKS = [
   { to: "/", label: "Accueil" },
   { to: "/services", label: "Nos services" },
   { to: "/demande", label: "Demander" },
+  { to: "/contact", label: "Contact" },
 ];
 
 export function PublicLayout({ children }: { children: ReactNode }) {
@@ -136,6 +137,11 @@ export function PublicLayout({ children }: { children: ReactNode }) {
             <p className="text-sm font-semibold text-ink-800">Prestations</p>
             <ul className="mt-3 space-y-2 text-sm text-ink-500">
               <li>
+                <Link to="/#presentation" className="hover:text-teal-700">
+                  Présentation de ZEINANGE
+                </Link>
+              </li>
+              <li>
                 <Link to="/services" className="hover:text-teal-700">
                   Catalogue des services
                 </Link>
@@ -173,6 +179,11 @@ export function PublicLayout({ children }: { children: ReactNode }) {
               <li>
                 <Link to="/conditions" className="hover:text-teal-700">
                   Conditions d'utilisation
+                </Link>
+              </li>
+              <li>
+                <Link to="/contact" className="hover:text-teal-700">
+                  Contact
                 </Link>
               </li>
             </ul>

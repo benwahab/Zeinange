@@ -8,18 +8,28 @@ import { useSession } from "../../lib/session";
 import type { LocationRegion, ServiceCategoryPublic } from "../../lib/types";
 
 interface SubmissionResult {
+  id: string;
   reference: string;
-  request_id: string;
-  status: string;
 }
 
+interface Beneficiary {
+  id: string;
+  full_name: string;
+  relationship: string | null;
+}
+
+/**
+ * Demande de prestation réservée aux clients authentifiés.
+ * L'API rattache la demande au dossier du compte connecté : aucun identifiant client n'est transmis.
+ */
 export default function RequestPage() {
   const [params] = useSearchParams();
   const toast = useToast();
-  const { status, me, can } = useSession();
-  const asClient = status === "authenticated" && can("requests.write") && Boolean(me?.client_profile);
-  const catalog = useApi<{ categories: ServiceCategoryPublic[] }>("/public/catalog");
-  const locations = useApi<{ regions: LocationRegion[] }>("/public/locations");
+  const { status, me } = useSession();
+  const authenticated = status === "authenticated";
+  const catalog = useApi<{ categories: ServiceCategoryPublic[] }>(authenticated ? "/public/catalog" : null);
+  const locations = useApi<{ regions: LocationRegion[] }>(authenticated ? "/public/locations" : null);
+  const beneficiaries = useApi<{ items: Beneficiary[] }>(authenticated ? "/beneficiaries" : null);
 
   const services = useMemo(
     () => (catalog.data?.categories ?? []).flatMap((category) => category.services),
@@ -28,10 +38,11 @@ export default function RequestPage() {
 
   const [form, setForm] = useState({
     service_slug: params.get("service") ?? "",
+    beneficiary_id: "",
+    beneficiary_name: "",
     contact_name: "",
     contact_phone: "",
     contact_email: "",
-    beneficiary_name: "",
     region_id: "reg_zinder",
     locality_id: "loc_zinder",
     address_line: "",
@@ -39,7 +50,6 @@ export default function RequestPage() {
     frequency: "",
     details: "",
     consent: false,
-    website: "",
   });
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -50,6 +60,17 @@ export default function RequestPage() {
       setForm((current) => ({ ...current, service_slug: services[0]!.slug }));
     }
   }, [services, form.service_slug]);
+
+  // Les coordonnées du compte sont proposées par défaut ; le serveur les utilise de toute façon.
+  useEffect(() => {
+    if (!me) return;
+    setForm((current) => ({
+      ...current,
+      contact_name: current.contact_name || me.user.full_name,
+      contact_phone: current.contact_phone || (me.user.phone ?? ""),
+      contact_email: current.contact_email || me.user.email,
+    }));
+  }, [me]);
 
   const regions = locations.data?.regions ?? [];
   const localities = regions.find((region) => region.id === form.region_id)?.localities ?? [];
@@ -63,36 +84,23 @@ export default function RequestPage() {
     setSubmitting(true);
     try {
       const selected = services.find((service) => service.slug === form.service_slug);
-      const endpoint = asClient ? "/requests" : "/public/requests";
-      const payload = asClient
-        ? {
-            service_id: selected?.id,
-            client_id: me?.client_profile?.id,
-            contact_name: form.contact_name,
-            contact_phone: form.contact_phone,
-            contact_email: form.contact_email || undefined,
-            beneficiary_name: form.beneficiary_name || undefined,
-            locality_id: form.locality_id || undefined,
-            address_line: form.address_line || undefined,
-            preferred_start_at: form.preferred_start_at || undefined,
-            frequency: form.frequency || undefined,
-            details: form.details || undefined,
-          }
-        : {
-            service_slug: form.service_slug,
-            contact_name: form.contact_name,
-            contact_phone: form.contact_phone,
-            contact_email: form.contact_email || undefined,
-            beneficiary_name: form.beneficiary_name || undefined,
-            locality_id: form.locality_id || undefined,
-            address_line: form.address_line || undefined,
-            preferred_start_at: form.preferred_start_at || undefined,
-            frequency: form.frequency || undefined,
-            details: form.details || undefined,
-            consent: form.consent,
-            website: form.website,
-          };
-      const response = await api.post<SubmissionResult>(endpoint, payload);
+      if (!selected) {
+        setError("Choisissez une prestation dans la liste.");
+        return;
+      }
+      const response = await api.post<SubmissionResult>("/requests", {
+        service_id: selected.id,
+        beneficiary_id: form.beneficiary_id || undefined,
+        beneficiary_name: form.beneficiary_id ? undefined : form.beneficiary_name || undefined,
+        contact_name: form.contact_name,
+        contact_phone: form.contact_phone,
+        contact_email: form.contact_email || undefined,
+        locality_id: form.locality_id || undefined,
+        address_line: form.address_line || undefined,
+        preferred_start_at: form.preferred_start_at || undefined,
+        frequency: form.frequency || undefined,
+        details: form.details || undefined,
+      });
       setResult(response);
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (caught) {
@@ -104,6 +112,31 @@ export default function RequestPage() {
     }
   };
 
+  if (!authenticated) {
+    return (
+      <div className="mx-auto w-full max-w-2xl px-4 py-12">
+        <Card className="text-center">
+          <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-aqua-100 text-teal-800">
+            <Icon name="users" size={26} />
+          </span>
+          <h1 className="mt-4 text-2xl font-bold">Un compte est nécessaire</h1>
+          <p className="mt-2 text-sm text-ink-600">
+            Pour envoyer une demande et suivre son traitement, créez votre compte client ou connectez-vous.
+            Vous reviendrez directement sur le formulaire, prestation déjà sélectionnée.
+          </p>
+          <div className="mt-6 flex flex-wrap justify-center gap-2">
+            <Link to={`/inscription?next=${encodeURIComponent(`/demande?service=${form.service_slug}`)}`}>
+              <Button>Créer mon compte</Button>
+            </Link>
+            <Link to={`/connexion?next=${encodeURIComponent(`/demande?service=${form.service_slug}`)}`}>
+              <Button variant="secondary">Se connecter</Button>
+            </Link>
+          </div>
+        </Card>
+      </div>
+    );
+  }
+
   if (result) {
     return (
       <div className="mx-auto w-full max-w-2xl px-4 py-12">
@@ -113,22 +146,19 @@ export default function RequestPage() {
           </span>
           <h1 className="mt-4 text-2xl font-bold">Demande enregistrée</h1>
           <p className="mt-2 text-sm text-ink-600">
-            Votre demande a bien été reçue par ZEINANGE. Un conseiller vous contactera pour préciser les besoins
-            et établir un devis.
+            Votre demande est rattachée à votre compte. Un conseiller l'examine et vous contacte pour préciser
+            le besoin et établir un devis.
           </p>
           <div className="mx-auto mt-5 w-fit rounded-2xl bg-aqua-50 px-5 py-3">
             <p className="text-xs uppercase tracking-wide text-ink-500">Référence</p>
             <p className="text-lg font-bold tracking-wide text-teal-800">{result.reference}</p>
           </div>
-          <p className="mt-4 text-xs text-ink-500">
-            Conservez cette référence. Tant que le devis n'est pas accepté, aucune prestation n'est engagée.
-          </p>
           <div className="mt-6 flex flex-wrap justify-center gap-2">
-            <Link to="/inscription">
-              <Button variant="secondary">Créer un compte pour suivre</Button>
+            <Link to="/espace/demandes">
+              <Button>Suivre ma demande</Button>
             </Link>
-            <Link to="/services">
-              <Button variant="ghost">Retour au catalogue</Button>
+            <Link to="/demande">
+              <Button variant="secondary">Nouvelle demande</Button>
             </Link>
           </div>
         </Card>
@@ -141,7 +171,7 @@ export default function RequestPage() {
       <PageHeader
         eyebrow="Demande"
         title="Demander une prestation"
-        subtitle="Renseignez votre besoin : nous revenons vers vous pour définir la prestation et établir un devis. Aucun paiement n'est demandé en ligne."
+        subtitle="Votre demande est enregistrée dans votre espace client. Aucun paiement n'est demandé en ligne : les tarifs sont établis sur devis."
       />
 
       <form onSubmit={submit} className="mt-8 space-y-6">
@@ -164,6 +194,37 @@ export default function RequestPage() {
             </Select>
           </Field>
 
+          <Field
+            label="Personne concernée"
+            hint="Vous pouvez choisir un proche déjà enregistré ou indiquer un nom"
+            htmlFor="beneficiary_id"
+          >
+            <Select
+              id="beneficiary_id"
+              value={form.beneficiary_id}
+              onChange={(event) => update("beneficiary_id", event.target.value)}
+            >
+              <option value="">Moi-même ou une personne non enregistrée</option>
+              {(beneficiaries.data?.items ?? []).map((beneficiary) => (
+                <option key={beneficiary.id} value={beneficiary.id}>
+                  {beneficiary.full_name}
+                  {beneficiary.relationship ? ` — ${beneficiary.relationship}` : ""}
+                </option>
+              ))}
+            </Select>
+          </Field>
+
+          {!form.beneficiary_id ? (
+            <Field label="Nom de la personne concernée" hint="Facultatif" htmlFor="beneficiary_name">
+              <Input
+                id="beneficiary_name"
+                value={form.beneficiary_name}
+                onChange={(event) => update("beneficiary_name", event.target.value)}
+                placeholder="Si la prestation ne vous concerne pas directement"
+              />
+            </Field>
+          ) : null}
+
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Nom du demandeur" required htmlFor="contact_name">
               <Input
@@ -175,7 +236,7 @@ export default function RequestPage() {
                 minLength={2}
               />
             </Field>
-            <Field label="Téléphone" required hint="Un numéro joignable pour vous rappeler" htmlFor="contact_phone">
+            <Field label="Téléphone" required hint="Un numéro joignable" htmlFor="contact_phone">
               <Input
                 id="contact_phone"
                 type="tel"
@@ -189,24 +250,15 @@ export default function RequestPage() {
             </Field>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="E-mail" hint="Facultatif" htmlFor="contact_email">
-              <Input
-                id="contact_email"
-                type="email"
-                value={form.contact_email}
-                onChange={(event) => update("contact_email", event.target.value)}
-                autoComplete="email"
-              />
-            </Field>
-            <Field label="Personne concernée" hint="Si différente du demandeur" htmlFor="beneficiary_name">
-              <Input
-                id="beneficiary_name"
-                value={form.beneficiary_name}
-                onChange={(event) => update("beneficiary_name", event.target.value)}
-              />
-            </Field>
-          </div>
+          <Field label="E-mail" hint="Facultatif" htmlFor="contact_email">
+            <Input
+              id="contact_email"
+              type="email"
+              value={form.contact_email}
+              onChange={(event) => update("contact_email", event.target.value)}
+              autoComplete="email"
+            />
+          </Field>
         </Card>
 
         <Card className="space-y-4">
@@ -248,7 +300,11 @@ export default function RequestPage() {
             </Field>
           </div>
 
-          <Field label="Adresse du domicile" hint="Utilisée pour organiser la prestation, jamais publiée" htmlFor="address_line">
+          <Field
+            label="Adresse du domicile"
+            hint="Utilisée pour organiser la prestation, jamais publiée"
+            htmlFor="address_line"
+          >
             <Input
               id="address_line"
               value={form.address_line}
@@ -287,24 +343,6 @@ export default function RequestPage() {
         </Card>
 
         <Card className="space-y-4">
-          <input
-            type="text"
-            name="website"
-            value={form.website}
-            onChange={(event) => update("website", event.target.value)}
-            className="hidden"
-            tabIndex={-1}
-            autoComplete="off"
-            aria-hidden="true"
-          />
-
-          {asClient ? (
-            <p className="text-xs text-ink-500">
-              Votre demande sera directement rattachée à votre dossier client : vous pourrez la suivre dans votre
-              espace.
-            </p>
-          ) : null}
-
           <label className="flex items-start gap-3 text-sm text-ink-700">
             <input
               type="checkbox"
@@ -314,8 +352,8 @@ export default function RequestPage() {
               required
             />
             <span>
-              J'accepte que ZEINANGE utilise ces informations pour traiter ma demande et me contacter.
-              Les données de santé éventuellement transmises sont traitées de façon confidentielle.{" "}
+              J'accepte que ZEINANGE utilise ces informations pour traiter ma demande et me contacter. Les
+              données de santé éventuellement transmises sont traitées de façon confidentielle.{" "}
               <Link to="/confidentialite" className="font-semibold text-teal-700">
                 Politique de confidentialité
               </Link>
@@ -328,9 +366,7 @@ export default function RequestPage() {
             <Button type="submit" size="lg" loading={submitting} disabled={!form.consent}>
               Envoyer ma demande
             </Button>
-            <span className="text-xs text-ink-500">
-              Les champs marqués d'un astérisque sont obligatoires.
-            </span>
+            <span className="text-xs text-ink-500">Les champs marqués d'un astérisque sont obligatoires.</span>
           </div>
         </Card>
       </form>

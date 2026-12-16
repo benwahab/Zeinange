@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 280" role="img" aria-label="Fauteuil confortable, canne et présence bienveillante">
+  <rect width="400" height="280" rx="32" fill="#f2fdfb"/>
+  <circle cx="320" cy="72" r="52" fill="#dcfbf4"/>
+  <circle cx="72" cy="216" r="42" fill="#e6fbf0"/>
+
+  <g fill="none" stroke="#0f766e" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="128" y="86" width="104" height="86" rx="26" fill="#dcfbf4"/>
+    <path d="M108 158h144a12 12 0 0 1 12 12v18H96v-18a12 12 0 0 1 12-12Z" fill="#ffffff"/>
+    <path d="M96 188v22M264 188v22"/>
+  </g>
+
+  <g fill="none" stroke="#115e59" stroke-width="8" stroke-linecap="round">
+    <path d="M292 92v104"/>
+    <path d="M292 92c16 0 24 10 24 24"/>
+  </g>
+
+  <path d="M180 128c0-12 10-21 21-21s21 9 21 21c0 16-21 31-21 31s-21-15-21-31Z" fill="#2dd4bf"/>
+
+  <g fill="#5eead4">
+    <circle cx="330" cy="176" r="9"/>
+    <circle cx="352" cy="150" r="6"/>
+    <circle cx="344" cy="202" r="5"/>
+  </g>
+</svg>

@@ -3,7 +3,7 @@ import { z } from "zod";
 import type { AppEnv, AuthContext } from "../env";
 import { clientIdForUser, clientScope, requestScope, requirePermission } from "../lib/access";
 import { audit } from "../lib/audit";
-import { conflict, forbidden, notFound, nowIso, pagination } from "../lib/http";
+import { badRequest, conflict, forbidden, notFound, nowIso, pagination } from "../lib/http";
 import { newId, newReference } from "../lib/ids";
 import { notifyClientUser, notifyPermission } from "../lib/notify";
 import { parseBody } from "../lib/validate";
@@ -34,7 +34,7 @@ router.get("/requests", async (c) => {
     `SELECT r.id, r.reference, r.status, r.source, r.contact_name, r.contact_phone, r.preferred_start_at,
             r.frequency, r.created_at, r.updated_at, s.name AS service_name, s.slug AS service_slug,
             c.full_name AS client_name, l.name AS locality_name, a.name AS agency_name,
-            b.full_name AS beneficiary_name
+            COALESCE(b.full_name, r.beneficiary_name) AS beneficiary_name
        FROM service_requests r
        JOIN services s ON s.id = r.service_id
        LEFT JOIN clients c ON c.id = r.client_id
@@ -67,7 +67,7 @@ async function loadRequest(
     `SELECT r.*, s.name AS service_name, s.slug AS service_slug, s.price_mode,
             c.full_name AS client_name, c.phone AS client_phone, c.email AS client_email,
             c.user_id AS client_user_id, l.name AS locality_name, a.name AS agency_name,
-            b.full_name AS beneficiary_name
+            COALESCE(b.full_name, r.beneficiary_name) AS beneficiary_name
        FROM service_requests r
        JOIN services s ON s.id = r.service_id
        LEFT JOIN clients c ON c.id = r.client_id
@@ -98,8 +98,9 @@ const createSchema = z.object({
   service_id: z.string().trim().min(1),
   client_id: z.string().trim().optional(),
   beneficiary_id: z.string().trim().optional(),
-  contact_name: z.string().trim().min(2).max(120),
-  contact_phone: z.string().trim().min(6).max(30),
+  beneficiary_name: z.string().trim().max(120).optional(),
+  contact_name: z.string().trim().min(2).max(120).optional(),
+  contact_phone: z.string().trim().min(6).max(30).optional(),
   contact_email: z.union([z.string().trim().email(), z.literal("")]).optional(),
   locality_id: z.string().trim().optional(),
   address_line: z.string().trim().max(300).optional(),
@@ -114,11 +115,29 @@ const createSchema = z.object({
 router.post("/requests", async (c) => {
   const auth = requirePermission(c, "requests.write");
   const input = await parseBody(c, createSchema);
+  const selfService = auth.user.data_scope === "self";
 
-  let clientId = input.client_id ?? null;
-  if (auth.user.data_scope === "self") {
+  let clientId: string | null = null;
+  let profile: { full_name: string | null; phone: string | null; email: string | null } | null = null;
+
+  if (selfService) {
+    // Le propriétaire de la demande est déterminé par la session, jamais par le navigateur.
     clientId = await clientIdForUser(c.env, auth.user.id);
     if (!clientId) throw forbidden("Aucun dossier client n'est rattaché à votre compte.");
+    if (input.client_id && input.client_id !== clientId) {
+      throw forbidden("Le dossier client indiqué ne correspond pas à votre compte.");
+    }
+    profile = await c.env.DB.prepare("SELECT full_name, phone, email FROM clients WHERE id = ?")
+      .bind(clientId)
+      .first<{ full_name: string | null; phone: string | null; email: string | null }>();
+  } else {
+    clientId = input.client_id ?? null;
+  }
+
+  const contactName = input.contact_name ?? profile?.full_name ?? auth.user.full_name;
+  const contactPhone = input.contact_phone ?? profile?.phone ?? auth.user.phone ?? "";
+  if (!contactName || !contactPhone) {
+    throw badRequest("Un nom et un téléphone de contact sont nécessaires pour traiter la demande.");
   }
 
   const service = await c.env.DB.prepare("SELECT id, status FROM services WHERE id = ?")
@@ -127,25 +146,37 @@ router.post("/requests", async (c) => {
   if (!service) throw notFound("Prestation introuvable.");
   if (service.status !== "active") throw conflict("Cette prestation n'est pas ouverte à la commande.");
 
+  let beneficiaryId: string | null = null;
+  if (input.beneficiary_id) {
+    const beneficiary = await c.env.DB.prepare(
+      "SELECT id FROM beneficiaries WHERE id = ? AND client_id = ?",
+    )
+      .bind(input.beneficiary_id, clientId)
+      .first<{ id: string }>();
+    if (!beneficiary) throw notFound("Ce proche n'est pas rattaché à votre dossier.");
+    beneficiaryId = beneficiary.id;
+  }
+
   const id = newId("req");
   const reference = newReference("request");
   await c.env.DB.prepare(
-    `INSERT INTO service_requests (id, reference, client_id, beneficiary_id, service_id, agency_id,
+    `INSERT INTO service_requests (id, reference, client_id, beneficiary_id, beneficiary_name, service_id, agency_id,
        requested_by_user_id, contact_name, contact_phone, contact_email, locality_id, address_line, access_notes,
        preferred_start_at, frequency, duration_minutes, details, source, status, created_at, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'submitted', ?, ?)`,
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'submitted', ?, ?)`,
   )
     .bind(
       id,
       reference,
       clientId,
-      input.beneficiary_id ?? null,
+      beneficiaryId,
+      beneficiaryId ? null : (input.beneficiary_name ?? null),
       service.id,
-      auth.user.agency_id,
+      selfService ? null : auth.user.agency_id,
       auth.user.id,
-      input.contact_name,
-      input.contact_phone,
-      input.contact_email || null,
+      contactName,
+      contactPhone,
+      input.contact_email || profile?.email || null,
       input.locality_id ?? null,
       input.address_line ?? null,
       input.access_notes ?? null,
@@ -153,7 +184,7 @@ router.post("/requests", async (c) => {
       input.frequency ?? null,
       input.duration_minutes ?? null,
       input.details ?? null,
-      input.source ?? "admin",
+      input.source ?? (selfService ? "web" : "admin"),
       nowIso(),
       nowIso(),
     )
@@ -165,16 +196,26 @@ router.post("/requests", async (c) => {
     {
       type: "request.created",
       title: "Nouvelle demande enregistrée",
-      body: `Demande ${reference} — ${input.contact_name}`,
+      body: `Demande ${reference} — ${contactName}`,
       data: { request_id: id, reference },
     },
     auth.user.data_scope === "all" ? null : auth.user.agency_id,
   );
+
+  if (clientId) {
+    await notifyClientUser(c.env, clientId, {
+      type: "request.received",
+      title: "Demande reçue",
+      body: `Votre demande ${reference} a été enregistrée. Un conseiller l'examine et vous contactera.`,
+      data: { request_id: id, reference },
+    });
+  }
+
   await audit(c, {
     action: "request.created",
     entityType: "service_request",
     entityId: id,
-    metadata: { reference },
+    metadata: { reference, source: input.source ?? (selfService ? "web" : "admin") },
   });
 
   return c.json({ id, reference }, 201);

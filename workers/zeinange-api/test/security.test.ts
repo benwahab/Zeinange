@@ -5,79 +5,64 @@ import {
   createAgency,
   createClient,
   login,
+  registerClient,
+  serviceIdBySlug,
+  type ClientSession,
   type Session,
 } from "./helpers";
 
 let admin: Session;
 let clientId: string;
+let client: ClientSession;
 
 beforeAll(async () => {
   admin = await bootstrapSuperAdmin();
   const agency = await createAgency(admin);
   clientId = await createClient(admin, { agency_id: agency });
+  client = await registerClient({
+    email: "cliente.securite@zeinange.test",
+    full_name: "Cliente Salima",
+    phone: "+22790003200",
+  });
 });
 
 describe("service de sécurité à domicile", () => {
-  it("reste masqué et non commandable tant que le drapeau d'ouverture est désactivé", async () => {
-    const catalogue = await call("/api/public/catalog");
-    const slugs = catalogue.data.categories.flatMap((category: any) =>
-      category.services.map((service: any) => service.slug),
-    );
-    expect(slugs).not.toContain("agent-securite-domicile");
-    expect(catalogue.data.security_service_enabled).toBeUndefined();
-
-    const attempt = await call("/api/public/requests", {
-      method: "POST",
-      headers: { "cf-connecting-ip": "41.20.0.1" },
-      body: {
-        service_slug: "agent-securite-domicile",
-        contact_name: "Client Sécurité",
-        contact_phone: "+22790003000",
-        consent: true,
-      },
-    });
-    expect(attempt.status).toBe(409);
-  });
-
-  it("publie le service et accepte les demandes dès que le drapeau est activé", async () => {
-    const enable = await call("/api/admin/settings", {
-      method: "PATCH",
-      session: admin,
-      body: { security_service_enabled: true },
-    });
-    expect(enable.status).toBe(200);
-
+  it("est publié et commandable comme les autres prestations (décision 2.3)", async () => {
     const catalogue = await call("/api/public/catalog");
     const service = catalogue.data.categories
       .flatMap((category: any) => category.services)
       .find((item: any) => item.slug === "agent-securite-domicile");
     expect(service).toBeTruthy();
+    // Le marqueur réglementaire reste informatif : il ne filtre plus le catalogue.
     expect(service.requires_regulatory_approval).toBe(1);
 
     const detail = await call("/api/public/catalog/agent-securite-domicile");
     expect(detail.status).toBe(200);
 
-    const attempt = await call("/api/public/requests", {
+    const attempt = await call("/api/requests", {
       method: "POST",
-      headers: { "cf-connecting-ip": "41.20.0.2" },
+      session: client,
       body: {
-        service_slug: "agent-securite-domicile",
-        contact_name: "Client Sécurité",
-        contact_phone: "+22790003001",
-        consent: true,
+        service_id: service.id,
+        beneficiary_name: "Bénéficiaire Sécurité",
+        details: "Mission de surveillance",
+        locality_id: "loc_zinder",
       },
     });
     expect(attempt.status).toBe(201);
+  });
 
-    const disable = await call("/api/admin/settings", {
+  it("ne propose plus aucun paramètre permettant de masquer le service", async () => {
+    const patch = await call("/api/admin/settings", {
       method: "PATCH",
       session: admin,
       body: { security_service_enabled: false },
     });
-    expect(disable.status).toBe(200);
+    expect(patch.status).toBe(400);
 
-    const hiddenAgain = await call("/api/public/catalog/agent-securite-domicile");
-    expect(hiddenAgain.status).toBe(404);
+    const features = await call("/api/admin/settings/features", { session: admin });
+    expect(features.status).toBe(200);
+    expect(features.data).not.toHaveProperty("security_service_enabled");
   });
 
   it("n'expose plus aucun canal SMS", async () => {
@@ -144,19 +129,19 @@ describe("documents privés", () => {
 });
 
 describe("limitation des abus", () => {
-  it("bloque les soumissions publiques répétées depuis la même adresse", async () => {
-    const payload = {
-      service_slug: "aide-domicile-bien-etre",
-      contact_name: "Test Limite",
-      contact_phone: "+22790004000",
-      consent: true,
-    };
+  it("bloque les inscriptions répétées depuis la même adresse", async () => {
     const statuses: number[] = [];
     for (let index = 0; index < 6; index += 1) {
-      const response = await call("/api/public/requests", {
+      const response = await call("/api/auth/register", {
         method: "POST",
         headers: { "cf-connecting-ip": "41.30.0.9" },
-        body: payload,
+        body: {
+          email: `limite${index}@zeinange.test`,
+          full_name: `Test Limite ${index}`,
+          phone: `+2279000400${index}`,
+          password: "MotDePasse2026!",
+          consent: true,
+        },
       });
       statuses.push(response.status);
     }
