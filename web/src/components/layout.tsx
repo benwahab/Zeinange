@@ -129,8 +129,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
           <div>
             <Logo />
             <p className="mt-3 text-sm leading-relaxed text-ink-500">
-              Services d'accompagnement et de prestations à domicile. Lancement à Zinder, extension progressive
-              au Niger.
+              Services d'accompagnement et de prestations à domicile au Niger.
             </p>
           </div>
           <div>

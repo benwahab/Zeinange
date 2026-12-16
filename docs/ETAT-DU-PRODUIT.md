@@ -147,7 +147,7 @@ Contrôles du lot e-mails (version `5225ff50`, migration `0003` appliquée sur `
 | Pages client | opérationnelles | `/espace` (tableau de bord), `/espace/demandes`, `/espace/historique`, `/espace/prestations`, `/espace/factures`, `/espace/proches`, `/espace/profil` |
 | Factures client | opérationnelles | échéance, périodicité et référence de prestation remontées par `/api/invoices`, badge « Échue », prochaine échéance en tête de page |
 | Inscription avec retour | opérationnelle | `?next=` conservé à travers `/inscription` et `/connexion` |
-| Page d'accueil | opérationnelle | landing resserrée sur l'essentiel : accroche, deux actions (demande / services), six prestations en tuiles courtes, parcours en 3 étapes, appel à l'action final ; illustrations SVG locales |
+| Page d'accueil | opérationnelle | landing resserrée sur l'essentiel : accroche, deux actions (demande / services), six prestations en tuiles courtes, parcours en 3 étapes, appel à l'action final ; illustrations SVG locales. Aucune mention de ville de lancement ni de déploiement progressif (consigne du 16/12/2026) |
 | Fiches prestations | opérationnelles | contenu éditorial par prestation (`web/src/lib/serviceContent.ts`), appel à créer un compte pour demander |
 | Page contact | opérationnelle | `/contact` : téléphone, WhatsApp et e-mail issus de `/api/public/config` (masqués si non configurés) |
 

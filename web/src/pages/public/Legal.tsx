@@ -173,8 +173,8 @@ export function ContactPage() {
     <div className="mx-auto w-full max-w-2xl px-4 py-10">
       <h1 className="text-2xl font-bold sm:text-3xl">Nous contacter</h1>
       <p className="mt-2 text-sm text-ink-600">
-        ZEINANGE accompagne les familles à Zinder au lancement, puis progressivement dans les autres régions du
-        Niger. Pour toute question sur une prestation, une demande en cours ou une facture, contactez-nous.
+        ZEINANGE accompagne les familles au Niger. Pour toute question sur une prestation, une demande en cours
+        ou une facture, contactez-nous.
       </p>
 
       <Card className="mt-6">

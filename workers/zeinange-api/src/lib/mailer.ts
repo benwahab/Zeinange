@@ -123,7 +123,7 @@ export function renderLayout(title: string, paragraphs: string[], action?: { lab
     <p style="margin:0 0 20px;font-size:18px;font-weight:700;color:#0f766e;letter-spacing:1px">ZEINANGE</p>
     <h1 style="margin:0 0 18px;font-size:20px;color:#111827">${escapeHtml(title)}</h1>
     ${body}${button}
-    <p style="margin:24px 0 0;font-size:12px;color:#6b7280">Accompagnement à domicile — Zinder, Niger. Message automatique, ne pas répondre.</p>
+    <p style="margin:24px 0 0;font-size:12px;color:#6b7280">Accompagnement à domicile au Niger. Message automatique, ne pas répondre.</p>
   </div>
 </body></html>`;
 }
@@ -131,6 +131,6 @@ export function renderLayout(title: string, paragraphs: string[], action?: { lab
 export function plainText(paragraphs: string[], action?: { label: string; url: string }) {
   const lines = [...paragraphs];
   if (action) lines.push("", `${action.label} : ${action.url}`);
-  lines.push("", "ZEINANGE — Accompagnement à domicile, Zinder, Niger.");
+  lines.push("", "ZEINANGE — Accompagnement à domicile au Niger.");
   return lines.join("\n");
 }

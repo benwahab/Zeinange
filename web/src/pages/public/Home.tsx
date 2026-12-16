@@ -70,13 +70,9 @@ export default function HomePage() {
       <section aria-labelledby="accueil-titre">
         <div className="mx-auto grid w-full max-w-6xl items-center gap-8 px-4 pb-8 pt-8 sm:pt-12 lg:grid-cols-[1.1fr_0.9fr] lg:gap-12">
           <div>
-            <p className="inline-flex items-center gap-2 rounded-full bg-white/80 px-3 py-1 text-xs font-semibold uppercase tracking-[0.16em] text-teal-800 shadow-sm">
-              <Icon name="pin" size={13} /> Zinder
-            </p>
-
             <h1
               id="accueil-titre"
-              className="mt-4 text-3xl font-bold leading-tight text-balance sm:text-4xl lg:text-5xl"
+              className="text-3xl font-bold leading-tight text-balance sm:text-4xl lg:text-5xl"
             >
               L'accompagnement de vos proches, <span className="text-teal-700">organisé et suivi</span>.
             </h1>

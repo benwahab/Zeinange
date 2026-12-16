@@ -235,7 +235,7 @@ export function WorkerProfilePage() {
               <Input
                 value={form.service_areas}
                 onChange={(event) => setForm({ ...form, service_areas: event.target.value })}
-                placeholder="Zinder, Mirriah"
+                placeholder="Quartiers ou communes desservis"
               />
             </Field>
             <Field label="Heures hebdomadaires max.">
