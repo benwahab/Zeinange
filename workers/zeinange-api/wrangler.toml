@@ -11,8 +11,7 @@ enabled = true
 # Compile la PWA avant chaque déploiement (Workers Builds comme déploiement manuel) :
 # les assets servis par le Worker proviennent de ../../web/dist, qui n'est pas versionné.
 [build]
-command = "npm install --include=dev --no-audit --no-fund && npm run build"
-cwd = "../.."
+command = "npm run build"
 
 # La PWA est servie par ce même Worker (assets statiques du build Vite).
 [assets]

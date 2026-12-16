@@ -11,7 +11,8 @@
     "test:watch": "vitest",
     "db:migrate:local": "wrangler d1 migrations apply zeinange-db --local",
     "db:migrate:remote": "wrangler d1 migrations apply zeinange-db --remote",
-    "db:list:local": "wrangler d1 execute zeinange-db --local --command \"SELECT name FROM sqlite_master WHERE type='table' ORDER BY name\""
+    "db:list:local": "wrangler d1 execute zeinange-db --local --command \"SELECT name FROM sqlite_master WHERE type='table' ORDER BY name\"",
+    "build": "npm --prefix ../.. install --include=dev --no-audit --no-fund && npm --prefix ../.. run build"
   },
   "dependencies": {
     "hono": "^5.0.3",

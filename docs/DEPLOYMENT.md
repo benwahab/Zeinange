@@ -116,23 +116,35 @@ crochet de build exécuté par Wrangler lui-même avant l'envoi des assets :
 
 ```toml
 [build]
-command = "npm install --include=dev --no-audit --no-fund && npm run build"
-cwd = "../.."
+command = "npm run build"
 ```
+
+`npm run build` existe dans les deux `package.json` susceptibles d'être le répertoire courant, ce qui
+rend le crochet indépendant de l'endroit d'où Wrangler est lancé :
+
+| Répertoire courant | Script exécuté |
+|---|---|
+| racine du dépôt (cas Workers Builds) | `npm install --include=dev && npm run build -w web` |
+| `workers/zeinange-api` (cas `npm run deploy`) | `npm --prefix ../.. install --include=dev && npm --prefix ../.. run build` |
 
 Conséquences :
 
-- `npx wrangler deploy` (manuel ou via Workers Builds) compile toujours la PWA avant de publier ;
-- la commande de build de la console peut rester vide ou se limiter à `npm ci`, le résultat est identique ;
-- le crochet est idempotent : relancer un déploiement ne casse rien.
+- `npx wrangler deploy` compile toujours la PWA avant de publier, quel que soit le répertoire courant ;
+- la commande de build de la console peut rester vide ou se limiter à `npm ci` : le résultat est identique ;
+- le crochet est idempotent : relancer un déploiement ne casse rien ;
+- `--include=dev` garantit la présence de Vite et TypeScript même si `NODE_ENV=production`.
 
-Vérification locale du crochet (sans publier) :
+Vérification du crochet sur un clone propre (sans publier) :
 
 ```bash
-rm -rf web/dist
-cd workers/zeinange-api && npx wrangler deploy --dry-run --outdir /tmp/zei-dryrun
-ls web/dist    # le dossier doit être recréé par le crochet
+git clone --depth 1 https://github.com/benwahab/Zeinange.git /tmp/zei-ci && cd /tmp/zei-ci
+npm ci
+npx wrangler deploy --dry-run --config workers/zeinange-api/wrangler.toml --outdir /tmp/zei-dryrun
+ls web/dist   # assets icons index.html manifest.webmanifest offline.html sw.js
 ```
+
+Le crochet a été vérifié de cette manière le 16 décembre 2026, depuis la racine du clone et depuis
+`workers/zeinange-api` : dans les deux cas `web/dist` est recréé (12 fichiers d'assets lus).
 
 ## Dépendances et audit npm
 

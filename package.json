@@ -10,7 +10,7 @@
   "scripts": {
     "dev:api": "npm run dev -w workers/zeinange-api",
     "dev:web": "npm run dev -w web",
-    "build": "npm run build -w web",
+    "build": "npm install --include=dev --no-audit --no-fund && npm run build -w web",
     "typecheck": "npm run typecheck -w workers/zeinange-api && npm run typecheck -w web",
     "test": "npm run test -w workers/zeinange-api",
     "db:migrate:local": "npm run db:migrate:local -w workers/zeinange-api",
