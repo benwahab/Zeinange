@@ -59,6 +59,12 @@ cd workers/zeinange-api && npx wrangler deploy
 ## Pièges connus
 
 - `wrangler dev` sert aussi les assets : après `npm run build` dans `web/`, recharger suffit.
+- `[build]` de `wrangler.toml` s'exécute dans le répertoire courant, et `cwd` y est relatif : la commande
+  est donc `npm run build`, présent dans les deux `package.json` (racine et `workers/zeinange-api`).
+  Un `cwd = "../.."` casse le déploiement lancé depuis la racine (cas Workers Builds).
+- `run_worker_first = true` : les assets sont servis par le Worker (`serveAsset` dans `src/app.ts`), car
+  les réponses du binding `ASSETS` ont des en-têtes immuables et n'héritent pas des en-têtes de sécurité.
+  Un fichier `_headers` placé dans `web/public/` n'est pas interprété par les assets d'un Worker.
 - Les demandes publiques créent un dossier client sans agence : visibles au périmètre national uniquement.
 - Les routes d'auto-service intervenant (`/api/me/*`, `/api/workers/:id/availability`) s'appuient sur
   l'identifiant utilisateur, pas sur l'identifiant de profil intervenant.
