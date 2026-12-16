@@ -91,7 +91,7 @@ function escapeHtml(value: string): string {
       '"': "&quot;",
       "'": "&#39;",
     };
-    return entities[character];
+    return entities[character] ?? character;
   });
 }
 
