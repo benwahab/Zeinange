@@ -162,6 +162,7 @@ configurables via les paramètres d'administration.
 | `POST /api/auth/register` | 201, session client créée, jeton CSRF émis |
 | `GET /api/auth/me` | 200, rôle `client`, profil client présent |
 | `GET /api/public/catalog` | 200, 6 prestations publiées, service de sécurité à domicile compris |
+| `GET /api/public/catalog/agent-securite-domicile` | 200, fiche complète (marqueur `requires_regulatory_approval = 1`) |
 | `POST /api/requests` (session client) | 201, `ZEI-DEM-2026-A4BYBX`, bénéficiaire et localité enregistrés |
 | `GET /api/requests` | 200, la demande apparaît avec statut `submitted` |
 | `GET /api/me/overview` | 200, `open_requests: 1`, `unread: 1` |
@@ -169,6 +170,22 @@ configurables via les paramètres d'administration.
 | `npx vitest run` | 58 tests, 7 fichiers, tous verts |
 | `tsc --noEmit` (API et PWA) | aucun diagnostic |
 | `npm run build` (PWA) | build production réussi |
+
+### 8.2 Déploiement de production (version `6eb32237-c0a1-47bd-ae09-ed2d3c692a89`)
+
+Migrations `0004_client_space.sql` et `0005_security_service_open.sql` appliquées sur `zeinange-db`
+(`wrangler d1 migrations apply --remote`, 4 commandes), puis `wrangler deploy` sur le Worker `zeinange`
+existant. Contrôles effectués sur `https://zeinange.benwahab111.workers.dev` :
+
+| Contrôle | Résultat |
+|---|---|
+| `/api/health` | 200, `database: ok`, `environment: production` |
+| `/api/public/config` | 200, `flags` = `{catalogue_published: true}` (plus de drapeau de sécurité) |
+| `/api/public/catalog` | 200, 6 prestations, service de sécurité compris |
+| `/api/public/catalog/agent-securite-domicile` | 200, fiche complète |
+| `POST /api/public/requests` sans session | 401 `authentication_required` « La création d'une demande nécessite un compte client » |
+| `/`, `/demande`, `/contact`, `/services`, `/services/agent-securite-domicile`, `/inscription`, `/espace` | 200 `text/html` |
+| `/assets/index-B8mYcwEk.js` | 200 `text/javascript` |
 
 Limite de vérification : la validation visuelle a été faite sur la page d'accueil et les fiches
 prestations ; les écrans de l'espace client ont été vérifiés par leurs appels API et par les tests
