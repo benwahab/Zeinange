@@ -171,6 +171,19 @@ configurables via les paramètres d'administration.
 | `tsc --noEmit` (API et PWA) | aucun diagnostic |
 | `npm run build` (PWA) | build production réussi |
 
+### 8.3 Correctif de service des fichiers statiques (16/12/2026)
+
+Le binding `ASSETS` renvoyait `index.html` avec un code 200 pour toute URL inconnue, y compris
+`/assets/*.js`, et le Worker appliquait ensuite l'en-tête `immutable` du chemin. Un script supprimé
+restait donc servi en HTML pendant un an, au navigateur comme au cache de périphérie, ce qui blanchit
+la page après un déploiement.
+
+- repli SPA limité aux navigations (URL sans extension de fichier) ;
+- 404 `no-store` pour tout fichier absent ;
+- `not_found_handling = "none"` : le Worker décide seul du repli ;
+- service worker en version `v2` : il ne met plus en cache un 404 ni une réponse HTML sous `/assets/` ;
+- trois tests dédiés (`workers/zeinange-api/test/assets.test.ts`), exécutés avec et sans `web/dist`.
+
 ### 8.2 Déploiement de production (version `6eb32237-c0a1-47bd-ae09-ed2d3c692a89`)
 
 Migrations `0004_client_space.sql` et `0005_security_service_open.sql` appliquées sur `zeinange-db`
