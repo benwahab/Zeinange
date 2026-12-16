@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { useState } from "react";
-import { Card, EmptyState, LoadingBlock, PageHeader, StatusPill } from "../../components/ui";
+import { Card, EmptyState, LoadingBlock, PageHeader } from "../../components/ui";
 import { Icon } from "../../components/icons";
 import { useApi } from "../../lib/useApi";
 import type { ServiceCategoryPublic } from "../../lib/types";
@@ -102,10 +102,7 @@ export default function ServicesPage() {
                     <li key={service.id}>
                       <Card className="flex h-full flex-col justify-between">
                         <div>
-                          <div className="flex items-start justify-between gap-3">
-                            <h3 className="text-base font-semibold">{service.name}</h3>
-                            <StatusPill status={service.price_mode === "fixed" ? "active" : "quoted"} />
-                          </div>
+                          <h3 className="text-base font-semibold">{service.name}</h3>
                           <p className="mt-2 text-sm leading-relaxed text-ink-600">{service.summary}</p>
                           {service.coverage_notes ? (
                             <p className="mt-3 text-xs text-ink-500">{service.coverage_notes}</p>
