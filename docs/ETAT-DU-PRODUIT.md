@@ -187,6 +187,8 @@ existant. Contrôles effectués sur `https://zeinange.benwahab111.workers.dev` :
 | `/`, `/demande`, `/contact`, `/services`, `/services/agent-securite-domicile`, `/inscription`, `/espace` | 200 `text/html` |
 | `/assets/index-B8mYcwEk.js` | 200 `text/javascript` |
 
-Limite de vérification : la validation visuelle a été faite sur la page d'accueil et les fiches
-prestations ; les écrans de l'espace client ont été vérifiés par leurs appels API et par les tests
-automatisés, pas par capture d'écran (session de navigateur de l'agent interrompue pendant le lot).
+Limite de vérification, à lever au prochain lot : les pages ont été contrôlées par leurs réponses HTTP
+(200, `text/html`, asset JS servi en `text/javascript`) et par les appels API, mais pas par capture
+d'écran après les dernières retouches visuelles. La session de navigateur de l'agent s'est interrompue
+pendant le lot (`about:blank` à chaque navigation). Les parcours fonctionnels restent couverts par les
+tests automatisés et par les vérifications HTTP ci-dessus.
