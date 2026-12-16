@@ -82,21 +82,46 @@ export async function sendMail(env: Env, input: MailInput): Promise<MailStatus> 
   return status;
 }
 
+function escapeHtml(value: string): string {
+  return value.replace(/[&<>"']/g, (character) => {
+    const entities: Record<string, string> = {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;",
+    };
+    return entities[character];
+  });
+}
+
+function safeEmailHref(value: string): string | null {
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" || url.protocol === "http:" ? url.href : null;
+  } catch {
+    return null;
+  }
+}
+
 export function renderLayout(title: string, paragraphs: string[], action?: { label: string; url: string }) {
   const body = paragraphs
     .map(
       (paragraph) =>
-        `<p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#1f2a37">${paragraph}</p>`,
+        `<p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#1f2a37">${escapeHtml(paragraph)}</p>`,
     )
     .join("");
+  const safeUrl = action ? safeEmailHref(action.url) : null;
   const button = action
-    ? `<p style="margin:24px 0"><a href="${action.url}" style="display:inline-block;background:#0f766e;color:#ffffff;padding:12px 22px;border-radius:10px;text-decoration:none;font-weight:600;font-size:15px">${action.label}</a></p>
-       <p style="margin:0 0 8px;font-size:13px;color:#4b5563">Si le bouton ne fonctionne pas, copiez ce lien :<br><span style="word-break:break-all">${action.url}</span></p>`
+    ? safeUrl
+      ? `<p style="margin:24px 0"><a href="${escapeHtml(safeUrl)}" style="display:inline-block;background:#0f766e;color:#ffffff;padding:12px 22px;border-radius:10px;text-decoration:none;font-weight:600;font-size:15px">${escapeHtml(action.label)}</a></p>
+       <p style="margin:0 0 8px;font-size:13px;color:#4b5563">Si le bouton ne fonctionne pas, copiez ce lien :<br><span style="word-break:break-all">${escapeHtml(safeUrl)}</span></p>`
+      : `<p style="margin:24px 0;font-size:14px;color:#4b5563">${escapeHtml(action.label)} : lien indisponible.</p>`
     : "";
   return `<!doctype html><html lang="fr"><body style="margin:0;background:#f1fbf8;padding:24px;font-family:Segoe UI,Helvetica,Arial,sans-serif">
   <div style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:16px;padding:28px">
     <p style="margin:0 0 20px;font-size:18px;font-weight:700;color:#0f766e;letter-spacing:1px">ZEINANGE</p>
-    <h1 style="margin:0 0 18px;font-size:20px;color:#111827">${title}</h1>
+    <h1 style="margin:0 0 18px;font-size:20px;color:#111827">${escapeHtml(title)}</h1>
     ${body}${button}
     <p style="margin:24px 0 0;font-size:12px;color:#6b7280">Accompagnement à domicile — Zinder, Niger. Message automatique, ne pas répondre.</p>
   </div>
