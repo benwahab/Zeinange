@@ -14,6 +14,20 @@ export class ApiError extends Error {
   }
 }
 
+/**
+ * Base d'API : relative pour la PWA servie par le Worker, absolue pour les applications
+ * Capacitor (origine https://localhost ou capacitor://localhost, sans serveur API local).
+ */
+const API_BASE = (() => {
+  const configured = import.meta.env.VITE_API_BASE_URL as string | undefined;
+  if (configured) return configured.replace(/\/+$/, "");
+  const capacitor =
+    typeof window !== "undefined" && Boolean((window as unknown as { Capacitor?: unknown }).Capacitor);
+  return capacitor ? "https://zeinange.benwahab111.workers.dev/api" : "/api";
+})();
+
+const AUTH_MODE: RequestCredentials = API_BASE.startsWith("/") ? "same-origin" : "include";
+
 function readCookie(name: string): string | null {
   const match = document.cookie.match(new RegExp(`(?:^|; )${name}=([^;]*)`));
   return match ? decodeURIComponent(match[1]) : null;
@@ -56,19 +70,19 @@ async function send<T>(path: string, options: SendOptions = {}): Promise<T> {
     body = JSON.stringify(options.body);
   }
 
-  const response = await fetch(`/api${path}`, {
+  const response = await fetch(`${API_BASE}${path}`, {
     method,
     headers,
     body,
-    credentials: "same-origin",
+    credentials: AUTH_MODE,
   });
   return parse<T>(response);
 }
 
 async function get<T>(path: string): Promise<T> {
-  const response = await fetch(`/api${path}`, {
+  const response = await fetch(`${API_BASE}${path}`, {
     headers: { Accept: "application/json" },
-    credentials: "same-origin",
+    credentials: AUTH_MODE,
   });
   return parse<T>(response);
 }
@@ -81,7 +95,7 @@ export const api = {
   delete: <T>(path: string) => send<T>(path, { method: "DELETE" }),
   upload: <T>(path: string, form: FormData) => send<T>(path, { method: "POST", form }),
   download: async (path: string, fileName: string) => {
-    const response = await fetch(`/api${path}`, { credentials: "same-origin" });
+    const response = await fetch(`${API_BASE}${path}`, { credentials: AUTH_MODE });
     if (!response.ok) throw new ApiError(response.status, "Téléchargement impossible.");
     const blob = await response.blob();
     const url = URL.createObjectURL(blob);

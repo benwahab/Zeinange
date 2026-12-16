@@ -37,14 +37,38 @@ function readCookie(header: string | null, name: string): string | null {
   return null;
 }
 
+function readBearer(header: string | null): string | null {
+  if (!header) return null;
+  const match = header.match(/^Bearer\s+(.+)$/i);
+  return match?.[1] ? match[1].trim() : null;
+}
+
+/**
+ * Vrai pour un client natif Capacitor : requête d'une origine explicitement autorisée,
+ * distincte de l'origine du Worker (la PWA reste en même origine).
+ */
+export function isCrossOriginClient(c: Context<AppEnv>): boolean {
+  const origin = c.req.header("origin");
+  if (!origin) return false;
+  if (origin === new URL(c.req.url).origin) return false;
+  const allowed = (c.env.ALLOWED_ORIGINS ?? "")
+    .split(",")
+    .map((value) => value.trim())
+    .filter(Boolean);
+  return allowed.includes(origin);
+}
+
 export async function authenticate(
   request: Request,
   env: Env,
 ): Promise<AuthContext | null> {
-  const cookie = readCookie(request.headers.get("cookie"), SESSION_COOKIE);
-  if (!cookie) return null;
+  // Les applications natives s'authentifient par jeton (pas de cookie ambiant).
+  const token =
+    readBearer(request.headers.get("authorization")) ??
+    readCookie(request.headers.get("cookie"), SESSION_COOKIE);
+  if (!token) return null;
 
-  const tokenHash = await sha256Hex(cookie);
+  const tokenHash = await sha256Hex(token);
   const row = await env.DB.prepare(
     `SELECT s.id AS session_id, s.csrf_hash, s.expires_at, s.revoked_at,
             u.id, u.email, u.full_name, u.phone, u.role_id, u.agency_id, u.worker_kind,
@@ -129,17 +153,19 @@ export function applySessionCookies(
 ): void {
   const secure = new URL(c.req.url).protocol === "https:";
   const maxAge = Math.max(0, Math.floor((new Date(expiresAt).getTime() - Date.now()) / 1000));
+  // Un client natif Capacitor appelle l'API en origine croisée : SameSite=None requis.
+  const sameSite: "Lax" | "None" = isCrossOriginClient(c) ? "None" : "Lax";
   setCookie(c, SESSION_COOKIE, token, {
     httpOnly: true,
     secure,
-    sameSite: "Lax",
+    sameSite,
     path: "/",
     maxAge,
   });
   setCookie(c, CSRF_COOKIE, csrfToken, {
     httpOnly: false,
     secure,
-    sameSite: "Lax",
+    sameSite,
     path: "/",
     maxAge,
   });
@@ -166,6 +192,11 @@ export async function revokeUserSessions(
   )
     .bind(nowIso(), userId, exceptSessionId ?? "")
     .run();
+}
+
+/** Les clients natifs s'authentifient par jeton : aucune protection CSRF nécessaire. */
+export function requiresCsrf(c: Context<AppEnv>): boolean {
+  return !c.req.header("authorization")?.startsWith("Bearer ");
 }
 
 export async function verifyCsrf(c: Context<AppEnv>): Promise<boolean> {

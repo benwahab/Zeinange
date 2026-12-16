@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 import type { AppEnv, Env } from "./env";
 import { ApiError, forbidden } from "./lib/http";
-import { authenticate, verifyCsrf } from "./lib/session";
+import { authenticate, requiresCsrf, verifyCsrf } from "./lib/session";
 import authRoutes from "./routes/auth";
 import publicRoutes from "./routes/public";
 import catalogRoutes from "./routes/catalog";
@@ -62,7 +62,10 @@ export function createApp() {
       c.header("Vary", "Origin");
       c.header("Access-Control-Allow-Credentials", "true");
       c.header("Access-Control-Allow-Methods", "GET,POST,PUT,PATCH,DELETE,OPTIONS");
-      c.header("Access-Control-Allow-Headers", "Content-Type, X-CSRF-Token, X-Setup-Token");
+      c.header(
+        "Access-Control-Allow-Headers",
+        "Content-Type, Authorization, X-CSRF-Token, X-Setup-Token",
+      );
       c.header("Access-Control-Max-Age", "600");
     }
     if (c.req.method === "OPTIONS") return c.body(null, 204);
@@ -78,7 +81,7 @@ export function createApp() {
       if (origin && !allowedOrigins(c.env, c.req.url).includes(origin)) {
         throw forbidden("Origine non autorisée.");
       }
-      if (auth && !(await verifyCsrf(c))) {
+      if (auth && requiresCsrf(c) && !(await verifyCsrf(c))) {
         throw forbidden("Jeton CSRF absent ou invalide.");
       }
     }

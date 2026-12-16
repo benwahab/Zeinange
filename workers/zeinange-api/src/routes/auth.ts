@@ -8,6 +8,8 @@ import { conflict, forbidden, nowIso, unauthorized } from "../lib/http";
 import { enforceRateLimit } from "../lib/rate";
 import {
   applySessionCookies,
+  isCrossOriginClient,
+  requiresCsrf,
   clearSessionCookies,
   createSession,
   revokeSession,
@@ -110,13 +112,18 @@ router.post("/login", async (c) => {
 
   await audit(c, { action: "auth.login", entityType: "user", entityId: user.id });
 
-  return c.json({ csrfToken: session.csrfToken, expiresAt: session.expiresAt });
+  // Le jeton n'est renvoyé qu'aux clients natifs (origine croisée autorisée) pour un stockage sécurisé.
+  return c.json({
+    csrfToken: session.csrfToken,
+    expiresAt: session.expiresAt,
+    ...(isCrossOriginClient(c) ? { token: session.token } : {}),
+  });
 });
 
 router.post("/logout", async (c) => {
   const auth = c.get("auth");
   if (auth) {
-    if (!(await verifyCsrf(c))) throw forbidden("Jeton CSRF invalide.");
+    if (requiresCsrf(c) && !(await verifyCsrf(c))) throw forbidden("Jeton CSRF invalide.");
     await revokeSession(c.env, auth.session_id);
     await audit(c, { action: "auth.logout", entityType: "user", entityId: auth.user.id });
   }
@@ -191,7 +198,14 @@ router.post("/register", async (c) => {
   applySessionCookies(c, session.token, session.csrfToken, session.expiresAt);
   await audit(c, { action: "auth.register", entityType: "user", entityId: userId });
 
-  return c.json({ csrfToken: session.csrfToken, expiresAt: session.expiresAt }, 201);
+  return c.json(
+    {
+      csrfToken: session.csrfToken,
+      expiresAt: session.expiresAt,
+      ...(isCrossOriginClient(c) ? { token: session.token } : {}),
+    },
+    201,
+  );
 });
 
 router.get("/me", async (c) => {
@@ -232,7 +246,7 @@ const passwordSchema = z.object({
 router.post("/password", async (c) => {
   const auth = c.get("auth");
   if (!auth) throw unauthorized();
-  if (!(await verifyCsrf(c))) throw forbidden("Jeton CSRF invalide.");
+  if (requiresCsrf(c) && !(await verifyCsrf(c))) throw forbidden("Jeton CSRF invalide.");
   const input = await parseBody(c, passwordSchema);
 
   const row = await c.env.DB.prepare("SELECT password_hash FROM users WHERE id = ?")
@@ -263,7 +277,7 @@ const profileSchema = z.object({
 router.patch("/profile", async (c) => {
   const auth = c.get("auth");
   if (!auth) throw unauthorized();
-  if (!(await verifyCsrf(c))) throw forbidden("Jeton CSRF invalide.");
+  if (requiresCsrf(c) && !(await verifyCsrf(c))) throw forbidden("Jeton CSRF invalide.");
   const input = await parseBody(c, profileSchema);
   await c.env.DB.prepare("UPDATE users SET full_name = ?, phone = ?, updated_at = ? WHERE id = ?")
     .bind(input.full_name, input.phone ?? null, nowIso(), auth.user.id)

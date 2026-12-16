@@ -178,3 +178,59 @@ describe("limitation des abus", () => {
     expect(body).not.toContain("test-setup-token");
   });
 });
+
+describe("authentification des clients natifs (Capacitor)", () => {
+  const email = "direction@zeinange.test";
+  const password = "MotDePasse2026!";
+
+  it("renvoie un jeton et un cookie SameSite=None pour une origine autorisée", async () => {
+    const response = await call("/api/auth/login", {
+      method: "POST",
+      headers: { origin: "https://localhost" },
+      body: { email, password },
+    });
+
+    expect(response.status).toBe(200);
+    expect(typeof response.data.token).toBe("string");
+    expect((response.data.token as string).length).toBeGreaterThan(20);
+    expect((response.res.headers.get("set-cookie") ?? "").toLowerCase()).toContain("samesite=none");
+  });
+
+  it("n'expose pas de jeton pour la PWA servie en même origine", async () => {
+    const response = await call("/api/auth/login", {
+      method: "POST",
+      body: { email, password },
+    });
+
+    expect(response.status).toBe(200);
+    expect(response.data.token).toBeUndefined();
+    expect((response.res.headers.get("set-cookie") ?? "").toLowerCase()).toContain("samesite=lax");
+  });
+
+  it("accepte le jeton Bearer sans jeton CSRF sur une écriture", async () => {
+    const nativeLogin = await call("/api/auth/login", {
+      method: "POST",
+      headers: { origin: "https://localhost" },
+      body: { email, password },
+    });
+    const token = nativeLogin.data.token as string;
+
+    const me = await call("/api/auth/me", { headers: { authorization: `Bearer ${token}` } });
+    expect(me.status).toBe(200);
+    expect(me.data.user.email).toBe(email);
+
+    const write = await call("/api/auth/profile", {
+      method: "PATCH",
+      headers: { origin: "https://localhost", authorization: `Bearer ${token}` },
+      body: { full_name: "Direction ZEINANGE", phone: "+22790000111" },
+    });
+    expect(write.status).toBe(200);
+  });
+
+  it("rejette un jeton Bearer invalide", async () => {
+    const response = await call("/api/auth/me", {
+      headers: { authorization: "Bearer jeton-inexistant" },
+    });
+    expect(response.data.authenticated).toBe(false);
+  });
+});
