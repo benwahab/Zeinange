@@ -1,8 +1,8 @@
 import { Link } from "react-router-dom";
 import { useApi } from "../../lib/useApi";
 import type { PublicConfig, ServiceCategoryPublic, ServicePublic } from "../../lib/types";
-import { serviceContent } from "../../lib/serviceContent";
 import { Icon } from "../../components/icons";
+import { serviceIcon } from "../../components/serviceIcons";
 import { Button, Card } from "../../components/ui";
 
 const STEPS = [
@@ -24,7 +24,7 @@ const STEPS = [
 ];
 
 function ServiceTile({ service }: { service: ServicePublic }) {
-  const content = serviceContent(service.slug);
+  const ServiceIcon = serviceIcon(service.slug);
   const description = service.summary ?? service.description ?? "";
 
   return (
@@ -33,16 +33,9 @@ function ServiceTile({ service }: { service: ServicePublic }) {
         to={`/services/${service.slug}`}
         className="group flex h-full items-start gap-4 rounded-3xl border border-white/70 bg-white/95 p-4 shadow-card transition hover:-translate-y-0.5 hover:shadow-float"
       >
-        <img
-          src={content.illustration}
-          alt=""
-          aria-hidden="true"
-          loading="lazy"
-          decoding="async"
-          width={112}
-          height={112}
-          className="h-16 w-16 shrink-0 rounded-2xl bg-mint-50 object-cover"
-        />
+        <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-aqua-100 text-teal-800">
+          <ServiceIcon size={32} strokeWidth={2} aria-hidden="true" />
+        </span>
         <div className="min-w-0 flex-1">
           <h3 className="text-base font-semibold text-ink-900">{service.name}</h3>
           {description ? (
