@@ -81,10 +81,22 @@ Parcours exécuté dans l'interface, sur le Worker local servant le même build 
 | Conversion en réservation | réservation `ZEI-RES-2026-3R739R`, statut « En attente », demande « Convertie en réservation » |
 | Journal d'audit | `public_request.created`, `quote.created`, `quote.updated`, `request.converted` avec auteur, IP et métadonnées |
 
-Contrôles complémentaires : `/api/health`, `/api/public/catalog`, `/api/public/config`, `/`,
-`/catalogue`, `/manifest.webmanifest` répondent 200 sur
-`https://zeinange.benwahab111.workers.dev` ; `/api/admin/stats` répond 401 sans session ;
-`/api/auth/bootstrap` refuse l'appel sans `X-Setup-Token`.
+Contrôles complémentaires sur `https://zeinange.benwahab111.workers.dev` (version `0df5c92a`) :
 
-Aucune donnée de test n'a été insérée dans la base de production : ces parcours ont été exécutés
-sur la base D1 locale, la production ne contenant que les données de référence.
+| Contrôle | Résultat |
+|---|---|
+| `/api/health` | 200 `{"status":"ok","database":"ok","environment":"production"}` |
+| `/api/public/catalog`, `/api/public/config` | 200 |
+| `/` et `/services`, `/services/:slug`, `/demande`, `/connexion` | 200, contenu rendu par la PWA |
+| `/catalogue` | redirection applicative vers `/services` |
+| `HEAD /` | `Strict-Transport-Security`, `Content-Security-Policy`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Cache-Control: max-age=0, must-revalidate` |
+| `HEAD /assets/index-*.js` | `Cache-Control: public, max-age=31536000, immutable` |
+| `HEAD /sw.js` | `Cache-Control: no-cache` |
+| `/api/unknown` | 404 JSON |
+| `/api/admin/stats` sans session | 401 |
+| `/api/auth/bootstrap` sans `X-Setup-Token` | 403 |
+
+Base D1 de production (`zeinange-db`) vérifiée après déploiement : migrations `0001_init.sql` et
+`0002_seed_reference.sql` enregistrées, 7 rôles, 6 prestations, 14 localités, 0 client, 0 demande —
+aucune donnée supprimée, aucune réinitialisation. Les parcours fonctionnels ci-dessus ont été exécutés
+sur la base D1 locale, pas sur la production.

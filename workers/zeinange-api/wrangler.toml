@@ -11,7 +11,7 @@ enabled = true
 # Compile la PWA avant chaque déploiement (Workers Builds comme déploiement manuel) :
 # les assets servis par le Worker proviennent de ../../web/dist, qui n'est pas versionné.
 [build]
-command = "npm install --no-audit --no-fund && npm run build"
+command = "npm install --include=dev --no-audit --no-fund && npm run build"
 cwd = "../.."
 
 # La PWA est servie par ce même Worker (assets statiques du build Vite).
@@ -19,7 +19,7 @@ cwd = "../.."
 directory = "../../web/dist"
 binding = "ASSETS"
 not_found_handling = "single-page-application"
-run_worker_first = ["/api/*"]
+run_worker_first = true
 
 [vars]
 APP_NAME = "ZEINANGE"

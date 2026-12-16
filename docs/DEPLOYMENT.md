@@ -116,7 +116,7 @@ crochet de build exécuté par Wrangler lui-même avant l'envoi des assets :
 
 ```toml
 [build]
-command = "npm install --no-audit --no-fund && npm run build"
+command = "npm install --include=dev --no-audit --no-fund && npm run build"
 cwd = "../.."
 ```
 

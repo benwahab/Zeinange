@@ -132,6 +132,7 @@ export default function App() {
           </PublicLayout>
         }
       />
+      <Route path="/catalogue" element={<Navigate to="/services" replace />} />
       <Route
         path="/services/:slug"
         element={

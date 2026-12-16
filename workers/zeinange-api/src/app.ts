@@ -1,4 +1,4 @@
-import { Hono } from "hono";
+import { Hono, type Context } from "hono";
 import type { AppEnv, Env } from "./env";
 import { ApiError, forbidden } from "./lib/http";
 import { authenticate, requiresCsrf, verifyCsrf } from "./lib/session";
@@ -37,9 +37,59 @@ function securityHeaders(headers: Headers, url: URL) {
   headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
   headers.set("Permissions-Policy", "geolocation=(), microphone=(), camera=()");
   headers.set("Cross-Origin-Opener-Policy", "same-origin");
+  headers.set(
+    "Content-Security-Policy",
+    [
+      "default-src 'self'",
+      "script-src 'self'",
+      "style-src 'self' 'unsafe-inline'",
+      "img-src 'self' data: blob:",
+      "font-src 'self' data:",
+      "connect-src 'self'",
+      "manifest-src 'self'",
+      "worker-src 'self'",
+      "object-src 'none'",
+      "base-uri 'self'",
+      "form-action 'self'",
+      "frame-ancestors 'none'",
+    ].join("; "),
+  );
   if (url.protocol === "https:") {
     headers.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
   }
+}
+
+function cacheControlFor(pathname: string): string {
+  if (pathname.startsWith("/assets/") || pathname.startsWith("/icons/")) {
+    return "public, max-age=31536000, immutable";
+  }
+  if (pathname === "/sw.js" || pathname === "/offline.html" || pathname.endsWith(".webmanifest")) {
+    return "no-cache";
+  }
+  return "public, max-age=0, must-revalidate";
+}
+
+/**
+ * Sert la PWA depuis le binding ASSETS en réappliquant les en-têtes de sécurité :
+ * les réponses d'assets ont des en-têtes immuables et n'héritent pas de `securityHeaders`.
+ */
+async function serveAsset(c: Context<AppEnv>): Promise<Response> {
+  const url = new URL(c.req.url);
+  const isRead = c.req.method === "GET" || c.req.method === "HEAD";
+  let response = await c.env.ASSETS.fetch(c.req.raw);
+
+  const acceptsHtml = (c.req.header("accept") ?? "").includes("text/html");
+  if (isRead && acceptsHtml && (response.status === 404 || response.status === 405)) {
+    response = await c.env.ASSETS.fetch(
+      new Request(new URL("/index.html", url).toString(), { method: c.req.method, headers: c.req.raw.headers }),
+    );
+  }
+
+  const headers = new Headers(response.headers);
+  securityHeaders(headers, url);
+  headers.set("Cache-Control", cacheControlFor(url.pathname));
+  headers.set("X-Request-Id", c.get("requestId"));
+  return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
 }
 
 export function createApp() {
@@ -131,7 +181,7 @@ export function createApp() {
     if (c.req.path.startsWith("/api/")) {
       return c.json({ error: "not_found", message: "Cette route n'existe pas." }, 404);
     }
-    return c.env.ASSETS.fetch(c.req.raw);
+    return serveAsset(c);
   });
 
   app.onError((error, c) => {

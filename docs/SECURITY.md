@@ -56,9 +56,24 @@ facturation et paiements, paramètres. Le journal est consultable dans l'espace 
 
 ## En-têtes et transport
 
-`X-Content-Type-Options`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`,
-`Cross-Origin-Opener-Policy`, `Strict-Transport-Security` (en HTTPS), identifiant de requête
-(`X-Request-Id`) pour la traçabilité.
+Les en-têtes sont appliqués par le Worker (`securityHeaders` dans `src/app.ts`) sur **toutes** les
+réponses, y compris les fichiers statiques de la PWA : `X-Content-Type-Options: nosniff`,
+`X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`
+(caméra, micro, géolocalisation désactivés), `Cross-Origin-Opener-Policy: same-origin`,
+`Strict-Transport-Security` (en HTTPS), `X-Request-Id` pour la traçabilité, et
+`Content-Security-Policy` : `default-src 'self'` ; `script-src 'self'` ; `style-src 'self'
+'unsafe-inline'` ; `img-src 'self' data: blob:` ; `connect-src 'self'` ; `frame-ancestors 'none'` ;
+`base-uri 'self'` ; `form-action 'self'` ; `object-src 'none'`.
+
+Pour que ces en-têtes couvrent aussi le document HTML, `run_worker_first = true` dans `wrangler.toml` :
+chaque requête passe par le Worker, qui sert l'asset via le binding `ASSETS` en réappliquant les en-têtes
+(les réponses d'assets ont des en-têtes immuables) et en fixant `Cache-Control` :
+`/assets/*` et `/icons/*` → `public, max-age=31536000, immutable` ; `/sw.js`, `/offline.html` et le
+manifeste → `no-cache` ; le reste → `max-age=0, must-revalidate`.
+
+Le fichier `_headers` de Cloudflare Pages **n'est pas** interprété par les assets d'un Worker : la
+configuration correspondante est donc dans le code du Worker, pas dans `web/public/_headers`.
+
 
 ## Service de sécurité à domicile
 
