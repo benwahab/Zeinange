@@ -67,3 +67,24 @@ applicables au Niger avant activation commerciale.
 - Les données de démonstration ne sont pas présentes en production : seule la base de référence
   (rôles, permissions, régions, localités, catalogue) a été insérée par les migrations.
 - Le compte super administrateur n'est pas créé automatiquement : il requiert le secret `SETUP_TOKEN`.
+
+## 6. Vérifications effectuées (16 décembre 2026)
+
+Parcours exécuté dans l'interface, sur le Worker local servant le même build que la production :
+
+| Étape | Résultat observé |
+|---|---|
+| Demande publique via `/api/public/requests` | référence `ZEI-DEM-2026-JB3UZA` créée, dossier client associé |
+| Apparition immédiate dans `/admin/demandes` | oui, statut « Reçue », localité Zinder |
+| Ouverture de l'instruction, création d'une ligne de devis | devis `ZEI-DEV-2026-4GXTSE`, total 25 000 XOF, statut brouillon |
+| Passage du devis en accepté | statut « Acceptée », panneau de conversion affiché |
+| Conversion en réservation | réservation `ZEI-RES-2026-3R739R`, statut « En attente », demande « Convertie en réservation » |
+| Journal d'audit | `public_request.created`, `quote.created`, `quote.updated`, `request.converted` avec auteur, IP et métadonnées |
+
+Contrôles complémentaires : `/api/health`, `/api/public/catalog`, `/api/public/config`, `/`,
+`/catalogue`, `/manifest.webmanifest` répondent 200 sur
+`https://zeinange.benwahab111.workers.dev` ; `/api/admin/stats` répond 401 sans session ;
+`/api/auth/bootstrap` refuse l'appel sans `X-Setup-Token`.
+
+Aucune donnée de test n'a été insérée dans la base de production : ces parcours ont été exécutés
+sur la base D1 locale, la production ne contenant que les données de référence.
