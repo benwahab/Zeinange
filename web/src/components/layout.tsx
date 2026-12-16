@@ -137,8 +137,8 @@ export function PublicLayout({ children }: { children: ReactNode }) {
             <p className="text-sm font-semibold text-ink-800">Prestations</p>
             <ul className="mt-3 space-y-2 text-sm text-ink-500">
               <li>
-                <Link to="/#presentation" className="hover:text-teal-700">
-                  Présentation de ZEINANGE
+                <Link to="/#services" className="hover:text-teal-700">
+                  Nos prestations
                 </Link>
               </li>
               <li>
