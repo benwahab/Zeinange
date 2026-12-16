@@ -96,7 +96,8 @@ Parcours exécuté dans l'interface, sur le Worker local servant le même build 
 | Conversion en réservation | réservation `ZEI-RES-2026-3R739R`, statut « En attente », demande « Convertie en réservation » |
 | Journal d'audit | `public_request.created`, `quote.created`, `quote.updated`, `request.converted` avec auteur, IP et métadonnées |
 
-Contrôles complémentaires sur `https://zeinange.benwahab111.workers.dev` (version `0df5c92a`) :
+Contrôles complémentaires sur `https://zeinange.benwahab111.workers.dev` (version `0df5c92a`, puis
+`5225ff50` pour le lot e-mails du 16 décembre 2026) :
 
 | Contrôle | Résultat |
 |---|---|
@@ -115,3 +116,18 @@ Base D1 de production (`zeinange-db`) vérifiée après déploiement : migration
 `0002_seed_reference.sql` enregistrées, 7 rôles, 6 prestations, 14 localités, 0 client, 0 demande —
 aucune donnée supprimée, aucune réinitialisation. Les parcours fonctionnels ci-dessus ont été exécutés
 sur la base D1 locale, pas sur la production.
+
+Contrôles du lot e-mails (version `5225ff50`, migration `0003` appliquée sur `zeinange-db`) :
+
+| Contrôle | Résultat observé |
+|---|---|
+| `POST /api/auth/password/forgot` avec une adresse inconnue | 200 `{"ok":true}`, aucun message créé (pas d'énumération de comptes) |
+| `POST /api/auth/password/reset` avec un jeton invalide | 400 « Lien de réinitialisation invalide ou expiré. » |
+| `POST /api/auth/email/verify/confirm` avec un jeton invalide | 400 « Lien de vérification invalide ou expiré. » |
+| `GET /api/admin/email-outbox` sans session | 401 |
+| `POST /api/public/requests` sur `agent-securite-domicile` | 409 « Cette prestation n'est pas ouverte à la demande en ligne. » |
+| `GET /api/public/config` | `notifications` = `{email, web_push}` ; plus aucune clé SMS |
+| `/mot-de-passe-oublie`, `/reinitialiser-mot-de-passe`, `/verifier-email` | 200 `text/html` (routes PWA) |
+| Tables `email_outbox`, `email_tokens` | présentes, vides (0 ligne) |
+| `notifications` | contrainte `channel` sans `sms` |
+| Paramètre `security_service_enabled` | `false` ; `notifications_sms_enabled` supprimé |
