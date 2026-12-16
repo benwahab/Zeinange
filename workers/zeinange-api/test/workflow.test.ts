@@ -292,3 +292,79 @@ describe("parcours métier complet : demande → devis → réservation → inte
     expect(stats.data.finance.collected).toBe(52000);
   });
 });
+
+describe("qualification d'une demande sans dossier client", () => {
+  it("crée le dossier client depuis la demande puis permet le devis et la conversion", async () => {
+    const services = await call("/api/catalog/services", { session: admin });
+    const service = (services.data.items as { id: string; slug: string }[]).find(
+      (item) => item.slug === "accompagnement-perinatal",
+    );
+    expect(service).toBeDefined();
+
+    const created = await call("/api/requests", {
+      method: "POST",
+      session: admin,
+      body: {
+        service_id: service!.id,
+        contact_name: "Famille Harouna",
+        contact_phone: "+22790005001",
+        locality_id: "loc_zinder",
+        address_line: "Quartier Zawara, Zinder",
+        details: "Accompagnement après accouchement.",
+      },
+    });
+    expect(created.status).toBe(201);
+    const requestId = created.data.id as string;
+
+    const beforeQualification = await call(`/api/requests/${requestId}/convert`, {
+      method: "POST",
+      session: admin,
+      body: { scheduled_start_at: "2027-03-01T09:00:00.000Z" },
+    });
+    expect(beforeQualification.status).toBe(409);
+
+    const qualification = await call(`/api/requests/${requestId}/qualify`, {
+      method: "POST",
+      session: admin,
+      body: {},
+    });
+    expect(qualification.status).toBe(201);
+
+    const duplicate = await call(`/api/requests/${requestId}/qualify`, {
+      method: "POST",
+      session: admin,
+      body: {},
+    });
+    expect(duplicate.status).toBe(409);
+
+    const detail = await call(`/api/requests/${requestId}`, { session: admin });
+    expect(detail.data.request.client_id).toBe(qualification.data.client_id);
+    expect(detail.data.request.client_name).toBe("Famille Harouna");
+
+    const quote = await call("/api/quotes", {
+      method: "POST",
+      session: admin,
+      body: {
+        client_id: qualification.data.client_id,
+        service_request_id: requestId,
+        items: [{ label: "Accompagnement périnatal — 5 visites", quantity: 5, unit_price: 4000 }],
+      },
+    });
+    expect(quote.status).toBe(201);
+    expect(quote.data.total).toBe(20000);
+
+    await call(`/api/quotes/${quote.data.id}`, {
+      method: "PATCH",
+      session: admin,
+      body: { status: "accepted" },
+    });
+
+    const conversion = await call(`/api/requests/${requestId}/convert`, {
+      method: "POST",
+      session: admin,
+      body: { scheduled_start_at: "2027-03-01T09:00:00.000Z", price_amount: 20000 },
+    });
+    expect(conversion.status).toBe(201);
+    expect(conversion.data.reference).toMatch(/^ZEI-RES-/);
+  });
+});

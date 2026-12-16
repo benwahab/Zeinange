@@ -1,0 +1,25 @@
+{
+  "name": "ZEINANGE — Accompagnement à domicile",
+  "short_name": "ZEINANGE",
+  "description": "Plateforme de services d'accompagnement et de prestations à domicile au Niger.",
+  "lang": "fr",
+  "dir": "ltr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait-primary",
+  "background_color": "#f6fdfb",
+  "theme_color": "#0d9488",
+  "categories": ["health", "lifestyle"],
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "/icons/icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ],
+  "shortcuts": [
+    { "name": "Demander une prestation", "short_name": "Demander", "url": "/demande" },
+    { "name": "Nos services", "short_name": "Services", "url": "/services" }
+  ]
+}

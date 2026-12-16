@@ -1,0 +1,75 @@
+@import "tailwindcss";
+
+@theme {
+  --color-aqua-50: #f2fdfb;
+  --color-aqua-100: #dcfbf4;
+  --color-mint-50: #f3fdf8;
+  --color-mint-100: #e6fbf0;
+  --color-turquoise-300: #5eead4;
+  --color-turquoise-400: #2dd4bf;
+  --color-turquoise-500: #14b8a6;
+  --color-teal-600: #0d9488;
+  --color-teal-700: #0f766e;
+  --color-teal-800: #115e59;
+  --color-ink-900: #0b1f2a;
+  --color-ink-800: #122c39;
+  --color-ink-700: #23414f;
+  --color-ink-500: #4b6572;
+  --color-ink-300: #9fb4bd;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --shadow-card: 0 18px 40px -24px rgba(13, 148, 136, 0.35);
+  --shadow-float: 0 24px 60px -30px rgba(11, 31, 42, 0.35);
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    @apply bg-aqua-50 text-ink-900 font-sans antialiased;
+    background-image: radial-gradient(120% 90% at 100% 0%, #e6fbf0 0%, rgba(255, 255, 255, 0) 55%),
+      radial-gradient(110% 80% at 0% 0%, #dcfbf4 0%, rgba(255, 255, 255, 0) 45%);
+    background-attachment: fixed;
+    min-height: 100dvh;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply text-ink-900 tracking-tight;
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-turquoise-500);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+
+  ::selection {
+    background: var(--color-turquoise-300);
+    color: var(--color-ink-900);
+  }
+
+  input,
+  select,
+  textarea,
+  button {
+    font: inherit;
+  }
+}
+
+@layer utilities {
+  .safe-bottom {
+    padding-bottom: max(1rem, env(safe-area-inset-bottom));
+  }
+
+  .card-surface {
+    @apply rounded-3xl border border-white/70 bg-white/90 shadow-card backdrop-blur-sm;
+  }
+
+  .text-balance {
+    text-wrap: balance;
+  }
+}

@@ -1,0 +1,7 @@
+# Copier vers workers/zeinange-api/.dev.vars pour le développement local.
+# En production, utiliser `wrangler secret put` (jamais de secret dans le dépôt).
+AUTH_PEPPER="chaîne-aléatoire-longue"
+SETUP_TOKEN="jeton-d-installation-unique"
+# Optionnels (notification e-mail / SMS lorsqu'un fournisseur est configuré)
+RESEND_API_KEY=""
+SMS_API_KEY=""

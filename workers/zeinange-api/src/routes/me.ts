@@ -1,7 +1,10 @@
 import { Hono } from "hono";
+import { z } from "zod";
 import type { AppEnv } from "../env";
 import { requireAuth } from "../lib/access";
-import { nowIso } from "../lib/http";
+import { audit } from "../lib/audit";
+import { badRequest, forbidden, notFound, nowIso } from "../lib/http";
+import { parseBody } from "../lib/validate";
 
 const router = new Hono<AppEnv>();
 
@@ -37,21 +40,23 @@ router.get("/overview", async (c) => {
 
     const counts = await c.env.DB.prepare(
       `SELECT
-         (SELECT COUNT(*) FROM bookings WHERE client_id = ? AND status = 'completed') AS completed,
+         (SELECT COUNT(*) FROM service_requests
+            WHERE client_id = ? AND status IN ('submitted','under_review','quoted')) AS open_requests,
+         (SELECT COUNT(*) FROM bookings
+            WHERE client_id = ? AND status IN ('pending','confirmed','assigned')) AS upcoming_bookings,
+         (SELECT COUNT(*) FROM bookings WHERE client_id = ? AND status = 'completed') AS completed_bookings,
+         (SELECT COALESCE(SUM(total - amount_paid), 0) FROM invoices
+            WHERE client_id = ? AND status IN ('issued','partially_paid')) AS outstanding_amount,
          (SELECT COUNT(*) FROM beneficiaries WHERE client_id = ?) AS beneficiaries,
          (SELECT COUNT(*) FROM notifications WHERE user_id = ? AND status = 'unread') AS unread`,
     )
-      .bind(client.id, client.id, userId)
-      .first<{ completed: number; beneficiaries: number; unread: number }>();
+      .bind(client.id, client.id, client.id, client.id, client.id, userId)
+      .first<Record<string, number>>();
 
     return c.json({
       role: auth.user.role_code,
       client_id: client.id,
-      counts: {
-        completed: counts?.completed ?? 0,
-        beneficiaries: counts?.beneficiaries ?? 0,
-        unread: counts?.unread ?? 0,
-      },
+      counts: counts ?? {},
       upcoming: upcoming.results ?? [],
       recent_requests: requests.results ?? [],
     });
@@ -134,6 +139,117 @@ router.get("/overview", async (c) => {
     counts: counts ?? {},
     today: upcoming.results ?? [],
   });
+});
+
+router.get("/me/assignments", async (c) => {
+  const auth = requireAuth(c);
+  if (auth.user.data_scope !== "own") {
+    return c.json({ items: [] });
+  }
+
+  const rows = await c.env.DB.prepare(
+    `SELECT a.id, a.status, a.proposed_at, a.responded_at,
+            b.id AS booking_id, b.reference, b.status AS booking_status,
+            b.scheduled_start_at, b.scheduled_end_at, b.recurrence,
+            s.name AS service_name, cl.full_name AS client_name,
+            l.name AS locality_name, i.id AS intervention_id, i.status AS intervention_status
+       FROM assignments a
+       JOIN bookings b ON b.id = a.booking_id
+       JOIN services s ON s.id = b.service_id
+       JOIN clients cl ON cl.id = b.client_id
+       LEFT JOIN localities l ON l.id = b.locality_id
+       LEFT JOIN interventions i ON i.booking_id = b.id AND i.worker_user_id = a.worker_user_id
+      WHERE a.worker_user_id = ?
+      ORDER BY b.scheduled_start_at DESC LIMIT 100`,
+  )
+    .bind(auth.user.id)
+    .all<Record<string, unknown>>();
+
+  return c.json({ items: rows.results ?? [] });
+});
+
+router.get("/me/worker", async (c) => {
+  const auth = requireAuth(c);
+  if (auth.user.data_scope !== "own") {
+    throw forbidden("Réservé aux intervenants.");
+  }
+
+  const profile = await c.env.DB.prepare(
+    `SELECT wp.*, u.full_name, u.email, u.phone, u.status AS user_status
+       FROM worker_profiles wp JOIN users u ON u.id = wp.user_id
+      WHERE wp.user_id = ?`,
+  )
+    .bind(auth.user.id)
+    .first<Record<string, unknown>>();
+  if (!profile) throw notFound("Profil intervenant introuvable.");
+
+  const [availability, absences] = await Promise.all([
+    c.env.DB.prepare(
+      "SELECT id, weekday, start_time, end_time FROM worker_availability WHERE worker_user_id = ? ORDER BY weekday, start_time",
+    )
+      .bind(auth.user.id)
+      .all<Record<string, unknown>>(),
+    c.env.DB.prepare(
+      "SELECT id, start_date, end_date, reason, status, created_at FROM worker_absences WHERE worker_user_id = ? ORDER BY start_date DESC LIMIT 20",
+    )
+      .bind(auth.user.id)
+      .all<Record<string, unknown>>(),
+  ]);
+
+  return c.json({
+    profile,
+    availability: availability.results ?? [],
+    absences: absences.results ?? [],
+  });
+});
+
+router.patch("/me/worker", async (c) => {
+  const auth = requireAuth(c);
+  if (auth.user.data_scope !== "own") {
+    throw forbidden("Réservé aux intervenants.");
+  }
+
+  const input = await parseBody(
+    c,
+    z.object({
+      headline: z.string().trim().max(160).optional(),
+      bio: z.string().trim().max(2000).optional(),
+      skills: z.string().trim().max(1000).optional(),
+      qualifications: z.string().trim().max(1000).optional(),
+      experience_years: z.coerce.number().int().min(0).max(70).optional(),
+      service_areas: z.string().trim().max(500).optional(),
+      max_weekly_hours: z.coerce.number().int().min(1).max(80).optional(),
+    }),
+  );
+
+  const allowed = [
+    "headline",
+    "bio",
+    "skills",
+    "qualifications",
+    "experience_years",
+    "service_areas",
+    "max_weekly_hours",
+  ] as const;
+  const assignments: string[] = [];
+  const values: unknown[] = [];
+  for (const column of allowed) {
+    const value = input[column];
+    if (value !== undefined) {
+      assignments.push(`${column} = ?`);
+      values.push(value);
+    }
+  }
+  if (assignments.length === 0) throw badRequest("Aucune modification fournie.");
+
+  await c.env.DB.prepare(
+    `UPDATE worker_profiles SET ${assignments.join(", ")}, updated_at = ? WHERE user_id = ?`,
+  )
+    .bind(...values, nowIso(), auth.user.id)
+    .run();
+
+  await audit(c, { action: "worker.profile_updated", entityType: "user", entityId: auth.user.id });
+  return c.json({ ok: true });
 });
 
 export default router;

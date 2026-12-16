@@ -125,6 +125,12 @@ router.get("/bookings/:id", async (c) => {
     .bind(bookingId)
     .all<Record<string, unknown>>();
 
+  const evaluation = await c.env.DB.prepare(
+    "SELECT id, rating, comment, created_at FROM evaluations WHERE booking_id = ?",
+  )
+    .bind(bookingId)
+    .first<Record<string, unknown>>();
+
   return c.json({
     booking,
     assignments: assignments.results ?? [],
@@ -132,6 +138,7 @@ router.get("/bookings/:id", async (c) => {
     reports: reports.results ?? [],
     incidents: incidents.results ?? [],
     documents: documents.results ?? [],
+    evaluation,
   });
 });
 

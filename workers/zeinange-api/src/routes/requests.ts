@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 import { z } from "zod";
 import type { AppEnv, AuthContext } from "../env";
-import { clientIdForUser, requestScope, requirePermission } from "../lib/access";
+import { clientIdForUser, clientScope, requestScope, requirePermission } from "../lib/access";
 import { audit } from "../lib/audit";
 import { conflict, forbidden, notFound, nowIso, pagination } from "../lib/http";
 import { newId, newReference } from "../lib/ids";
@@ -232,6 +232,68 @@ const convertSchema = z.object({
   access_notes: z.string().trim().max(1000).optional(),
   security_notes: z.string().trim().max(1000).optional(),
   agency_id: z.string().trim().optional(),
+});
+
+const qualifySchema = z.object({
+  client_id: z.string().trim().min(1).optional(),
+  full_name: z.string().trim().min(2).max(120).optional(),
+  email: z.union([z.string().trim().email(), z.literal("")]).optional(),
+});
+
+/** Rattache la demande à un dossier client, en le créant au besoin depuis les coordonnées du demandeur. */
+router.post("/requests/:id/qualify", async (c) => {
+  const auth = requirePermission(c, "requests.review");
+  const input = await parseBody(c, qualifySchema);
+  const request = await loadRequest(c, auth, c.req.param("id"));
+
+  if (request.client_id) throw conflict("Cette demande est déjà rattachée à un dossier client.");
+
+  let clientId = input.client_id ?? null;
+  if (clientId) {
+    const scope = clientScope(auth, "c");
+    const existing = await c.env.DB.prepare(
+      `SELECT c.id FROM clients c WHERE c.id = ? AND ${scope.clause}`,
+    )
+      .bind(clientId, ...scope.params)
+      .first<{ id: string }>();
+    if (!existing) throw notFound("Client introuvable dans votre périmètre.");
+  } else {
+    clientId = newId("cli");
+    const reference = newReference("client");
+    await c.env.DB.prepare(
+      `INSERT INTO clients (id, reference, agency_id, full_name, phone, email, address_line, locality_id,
+         notes, created_by, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    )
+      .bind(
+        clientId,
+        reference,
+        (request.agency_id as string | null) ?? auth.user.agency_id,
+        input.full_name ?? String(request.contact_name),
+        (request.contact_phone as string | null) ?? null,
+        input.email || (request.contact_email as string | null) || null,
+        (request.address_line as string | null) ?? null,
+        (request.locality_id as string | null) ?? null,
+        "Dossier créé depuis la demande " + String(request.reference),
+        auth.user.id,
+        nowIso(),
+        nowIso(),
+      )
+      .run();
+  }
+
+  await c.env.DB.prepare("UPDATE service_requests SET client_id = ?, updated_at = ? WHERE id = ?")
+    .bind(clientId, nowIso(), request.id as string)
+    .run();
+
+  await audit(c, {
+    action: "request.qualified",
+    entityType: "service_request",
+    entityId: String(request.id),
+    metadata: { client_id: clientId },
+  });
+
+  return c.json({ client_id: clientId }, 201);
 });
 
 router.post("/requests/:id/convert", async (c) => {
