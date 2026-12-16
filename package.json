@@ -1,0 +1,29 @@
+{
+  "name": "zeinange",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ZEINANGE — plateforme de services d'assistance et d'accompagnement à domicile (Niger)",
+  "workspaces": [
+    "workers/zeinange-api",
+    "web"
+  ],
+  "scripts": {
+    "dev:api": "npm run dev -w workers/zeinange-api",
+    "dev:web": "npm run dev -w web",
+    "build": "npm run build -w web",
+    "typecheck": "npm run typecheck -w workers/zeinange-api && npm run typecheck -w web",
+    "test": "npm run test -w workers/zeinange-api",
+    "db:migrate:local": "npm run db:migrate:local -w workers/zeinange-api",
+    "db:migrate:remote": "npm run db:migrate:remote -w workers/zeinange-api",
+    "deploy": "npm run deploy -w workers/zeinange-api"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "allowScripts": {
+    "esbuild@0.28.1": true,
+    "esbuild@0.28.2": true,
+    "workerd@1.20260815.1": true,
+    "workerd@1.20261210.1": true
+  }
+}

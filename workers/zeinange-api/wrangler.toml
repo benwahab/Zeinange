@@ -1,4 +1,38 @@
+# ZEINANGE — Worker de production unique (nom imposé : zeinange)
 name = "zeinange"
 main = "src/index.ts"
 compatibility_date = "2026-12-16"
+compatibility_flags = ["nodejs_compat"]
 workers_dev = true
+
+[observability]
+enabled = true
+
+# La PWA est servie par ce même Worker (assets statiques du build Vite).
+[assets]
+directory = "../../web/dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+run_worker_first = ["/api/*"]
+
+[vars]
+APP_NAME = "ZEINANGE"
+APP_ENV = "production"
+PUBLIC_BASE_URL = "https://zeinange.benwahab111.workers.dev"
+SESSION_TTL_DAYS = "14"
+# Origines supplémentaires autorisées pour les appels API (Capacitor, domaines propres).
+ALLOWED_ORIGINS = "capacitor://localhost,https://localhost,http://localhost"
+# Le service de sécurité à domicile reste désactivé commercialement jusqu'à validation réglementaire.
+SECURITY_SERVICE_ENABLED = "false"
+CATALOGUE_PUBLISHED = "true"
+MAX_UPLOAD_BYTES = "10485760"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "zeinange-db"
+database_id = "c8838e8a-951c-483d-9ba0-fa27ff633d7b"
+migrations_dir = "migrations"
+
+[[r2_buckets]]
+binding = "DOCUMENTS"
+bucket_name = "zeinange-documents"
