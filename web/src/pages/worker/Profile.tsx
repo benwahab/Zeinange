@@ -18,6 +18,7 @@ import {
   Textarea,
   useToast,
 } from "../../components/ui";
+import { PasswordField } from "../../components/PasswordInput";
 
 interface WorkerProfileResponse {
   profile: {
@@ -379,29 +380,33 @@ export function WorkerProfilePage() {
       <Card>
         <h2 className="text-sm font-semibold uppercase tracking-wide text-teal-800">Sécurité du compte</h2>
         <div className="mt-4 grid gap-3 sm:grid-cols-3">
-          <Field label="Mot de passe actuel" required>
-            <Input
-              type="password"
-              value={password.current}
-              onChange={(event) => setPassword({ ...password, current: event.target.value })}
-            />
-          </Field>
-          <Field label="Nouveau mot de passe" required hint="10 caractères minimum">
-            <Input
-              type="password"
-              minLength={10}
-              value={password.next}
-              onChange={(event) => setPassword({ ...password, next: event.target.value })}
-            />
-          </Field>
-          <Field label="Confirmation" required>
-            <Input
-              type="password"
-              minLength={10}
-              value={password.confirm}
-              onChange={(event) => setPassword({ ...password, confirm: event.target.value })}
-            />
-          </Field>
+          <PasswordField
+            id="current-password"
+            label="Mot de passe actuel"
+            required
+            autoComplete="current-password"
+            value={password.current}
+            onChange={(event) => setPassword({ ...password, current: event.target.value })}
+          />
+          <PasswordField
+            id="next-password"
+            label="Nouveau mot de passe"
+            hint="10 caractères minimum"
+            required
+            autoComplete="new-password"
+            minLength={10}
+            value={password.next}
+            onChange={(event) => setPassword({ ...password, next: event.target.value })}
+          />
+          <PasswordField
+            id="confirm-password"
+            label="Confirmation"
+            required
+            autoComplete="new-password"
+            minLength={10}
+            value={password.confirm}
+            onChange={(event) => setPassword({ ...password, confirm: event.target.value })}
+          />
         </div>
         <Button className="mt-3" onClick={changePassword} disabled={!password.current || password.next.length < 10}>
           Changer le mot de passe

@@ -6,6 +6,7 @@ import { errorMessage } from "../../lib/api";
 import { useSession } from "../../lib/session";
 import { useApi } from "../../lib/useApi";
 import type { LocationRegion } from "../../lib/types";
+import { PasswordField } from "../../components/PasswordInput";
 
 export default function RegisterPage() {
   const { register } = useSession();
@@ -123,28 +124,25 @@ export default function RegisterPage() {
           </Field>
 
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Mot de passe" required hint="10 caractères minimum, lettres et chiffres">
-              <Input
-                id="password"
-                type="password"
-                autoComplete="new-password"
-                value={form.password}
-                onChange={(event) => update("password", event.target.value)}
-                required
-                minLength={10}
-              />
-            </Field>
-            <Field label="Confirmer le mot de passe" required>
-              <Input
-                id="confirm"
-                type="password"
-                autoComplete="new-password"
-                value={form.confirm}
-                onChange={(event) => update("confirm", event.target.value)}
-                required
-                minLength={10}
-              />
-            </Field>
+            <PasswordField
+              id="password"
+              label="Mot de passe"
+              hint="10 caractères minimum, lettres et chiffres"
+              required
+              autoComplete="new-password"
+              value={form.password}
+              onChange={(event) => update("password", event.target.value)}
+              minLength={10}
+            />
+            <PasswordField
+              id="confirm"
+              label="Confirmer le mot de passe"
+              required
+              autoComplete="new-password"
+              value={form.confirm}
+              onChange={(event) => update("confirm", event.target.value)}
+              minLength={10}
+            />
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">

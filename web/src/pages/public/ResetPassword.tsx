@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { Alert, Button, Card, Field, Input, useToast } from "../../components/ui";
+import { Alert, Button, Card, useToast } from "../../components/ui";
 import { Logo } from "../../components/icons";
 import { api, errorMessage } from "../../lib/api";
+import { PasswordField } from "../../components/PasswordInput";
 
 export default function ResetPasswordPage() {
   const [params] = useSearchParams();
@@ -53,26 +54,22 @@ export default function ResetPasswordPage() {
           </div>
         ) : (
           <form onSubmit={submit} className="mt-6 space-y-4">
-            <Field label="Nouveau mot de passe" required htmlFor="password">
-              <Input
-                id="password"
-                type="password"
-                autoComplete="new-password"
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
-                required
-              />
-            </Field>
-            <Field label="Confirmer le mot de passe" required htmlFor="confirmation">
-              <Input
-                id="confirmation"
-                type="password"
-                autoComplete="new-password"
-                value={confirmation}
-                onChange={(event) => setConfirmation(event.target.value)}
-                required
-              />
-            </Field>
+            <PasswordField
+              id="password"
+              label="Nouveau mot de passe"
+              required
+              autoComplete="new-password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+            />
+            <PasswordField
+              id="confirmation"
+              label="Confirmer le mot de passe"
+              required
+              autoComplete="new-password"
+              value={confirmation}
+              onChange={(event) => setConfirmation(event.target.value)}
+            />
             {error ? <Alert tone="error">{error}</Alert> : null}
             <Button type="submit" size="lg" className="w-full" loading={loading}>
               Enregistrer le mot de passe

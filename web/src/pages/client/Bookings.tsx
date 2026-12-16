@@ -23,6 +23,7 @@ import {
 } from "../../components/ui";
 import { Icon } from "../../components/icons";
 import { EmailVerificationNotice } from "../../components/EmailVerificationNotice";
+import { PasswordField } from "../../components/PasswordInput";
 
 // ------------------------------------------------------------------ réservations
 
@@ -580,35 +581,33 @@ export function ClientProfilePage() {
       <Card>
         <h2 className="text-sm font-semibold uppercase tracking-wide text-teal-800">Changer le mot de passe</h2>
         <form onSubmit={changePassword} className="mt-4 grid gap-3 sm:grid-cols-3">
-          <Field label="Mot de passe actuel" required>
-            <input
-              type="password"
-              required
-              value={password.current}
-              onChange={(event) => setPassword({ ...password, current: event.target.value })}
-              className="w-full rounded-2xl border border-ink-300/50 bg-white px-4 py-2.5 text-sm"
-            />
-          </Field>
-          <Field label="Nouveau mot de passe" required hint="10 caractères minimum">
-            <input
-              type="password"
-              required
-              minLength={10}
-              value={password.next}
-              onChange={(event) => setPassword({ ...password, next: event.target.value })}
-              className="w-full rounded-2xl border border-ink-300/50 bg-white px-4 py-2.5 text-sm"
-            />
-          </Field>
-          <Field label="Confirmation" required>
-            <input
-              type="password"
-              required
-              minLength={10}
-              value={password.confirm}
-              onChange={(event) => setPassword({ ...password, confirm: event.target.value })}
-              className="w-full rounded-2xl border border-ink-300/50 bg-white px-4 py-2.5 text-sm"
-            />
-          </Field>
+          <PasswordField
+            id="current-password"
+            label="Mot de passe actuel"
+            required
+            autoComplete="current-password"
+            value={password.current}
+            onChange={(event) => setPassword({ ...password, current: event.target.value })}
+          />
+          <PasswordField
+            id="next-password"
+            label="Nouveau mot de passe"
+            hint="10 caractères minimum"
+            required
+            autoComplete="new-password"
+            minLength={10}
+            value={password.next}
+            onChange={(event) => setPassword({ ...password, next: event.target.value })}
+          />
+          <PasswordField
+            id="confirm-password"
+            label="Confirmation"
+            required
+            autoComplete="new-password"
+            minLength={10}
+            value={password.confirm}
+            onChange={(event) => setPassword({ ...password, confirm: event.target.value })}
+          />
           <div className="sm:col-span-3">
             <Button type="submit" loading={saving}>
               Mettre à jour

@@ -216,7 +216,7 @@ export function Field({
   );
 }
 
-const INPUT_CLASS =
+export const INPUT_CLASS =
   "w-full rounded-2xl border border-ink-300/50 bg-white px-4 py-2.5 text-sm text-ink-900 shadow-sm transition placeholder:text-ink-300 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20";
 
 export function Input(props: React.InputHTMLAttributes<HTMLInputElement>) {

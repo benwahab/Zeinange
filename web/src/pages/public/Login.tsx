@@ -4,6 +4,7 @@ import { Alert, Button, Card, Field, Input, useToast } from "../../components/ui
 import { Logo } from "../../components/icons";
 import { errorMessage } from "../../lib/api";
 import { homePath, useSession } from "../../lib/session";
+import { PasswordField } from "../../components/PasswordInput";
 
 export default function LoginPage() {
   const { login } = useSession();
@@ -55,16 +56,14 @@ export default function LoginPage() {
               required
             />
           </Field>
-          <Field label="Mot de passe" required htmlFor="password">
-            <Input
-              id="password"
-              type="password"
-              autoComplete="current-password"
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              required
-            />
-          </Field>
+          <PasswordField
+            id="password"
+            label="Mot de passe"
+            required
+            autoComplete="current-password"
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+          />
 
           <div className="text-right">
             <Link to="/mot-de-passe-oublie" className="text-sm font-semibold text-teal-700">
