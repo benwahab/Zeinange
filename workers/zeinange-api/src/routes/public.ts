@@ -64,13 +64,15 @@ router.get("/catalog", async (c) => {
     .bind(securityEnabled ? 1 : 0)
     .all<Record<string, unknown>>();
 
-  return c.json({
-    categories: (categories.results ?? []).map((category) => ({
+  // Une catégorie sans prestation publiable (ex. service non autorisé) n'est pas exposée.
+  const visible = (categories.results ?? [])
+    .map((category) => ({
       ...category,
       services: (services.results ?? []).filter((s) => s.category_id === category.id),
-    })),
-    security_service_enabled: securityEnabled,
-  });
+    }))
+    .filter((category) => category.services.length > 0);
+
+  return c.json({ categories: visible, security_service_enabled: securityEnabled });
 });
 
 router.get("/catalog/:slug", async (c) => {

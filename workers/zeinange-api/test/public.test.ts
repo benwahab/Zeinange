@@ -29,6 +29,12 @@ describe("site public", () => {
     expect(slugs).toContain("garde-malade");
     expect(slugs).not.toContain("agent-securite-domicile");
     expect(response.data.security_service_enabled).toBe(false);
+
+    const categorySlugs = response.data.categories.map((category: any) => category.slug);
+    expect(categorySlugs).not.toContain("agent-securite-domicile");
+    expect(
+      response.data.categories.every((category: any) => category.services.length > 0),
+    ).toBe(true);
   });
 
   it("renvoie 404 sur une prestation non publiée", async () => {
