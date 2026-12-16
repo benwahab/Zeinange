@@ -27,8 +27,6 @@ Le jeton n'est jamais écrit dans le dépôt ni dans un fichier versionné.
 |---|---|---|
 | `AUTH_PEPPER` | poivre de hachage des mots de passe et jetons de session | posé en production |
 | `SETUP_TOKEN` | autorise l'appel unique `/api/auth/bootstrap` | **à poser par l'exploitant** |
-| `RESEND_API_KEY` | envoi d'e-mails (facultatif, fournisseur non configuré) | absent |
-| `SMS_API_KEY` | envoi de SMS (facultatif, fournisseur non configuré) | absent |
 
 ```bash
 cd workers/zeinange-api
@@ -53,13 +51,19 @@ curl -X POST https://zeinange.benwahab111.workers.dev/api/auth/bootstrap \
 Le compte créé porte le rôle `super_admin`. Après création, le mot de passe doit être changé
 depuis l'espace administration ou l'API `/api/auth/password`.
 
+## E-mail transactionnel Cloudflare
+
+Le code utilise le binding `EMAIL` (`send_email`) du Worker pour l'envoi transactionnel. Ce binding n'est pas encore configuré en production : les messages restent dans `email_outbox` avec le statut `queued`. Aucun e-mail ne doit être annoncé comme envoyé avant la configuration du domaine expéditeur, du binding Cloudflare Email et un test de livraison réel. Aucun fournisseur externe n'est utilisé. Aucun SMS n'est prévu.
+
+Configuration à terminer lorsque le domaine expéditeur ZEINANGE sera disponible : vérifier le domaine dans Cloudflare, configurer le binding Email correspondant au nom `EMAIL` dans `wrangler.toml`/Workers, définir `email_sender_address`, puis tester vérification de compte et réinitialisation de mot de passe.
+
 ## Déploiement
 
 ```bash
 cd web && npm run build                     # build de la PWA dans web/dist
 cd ../workers/zeinange-api
 npx wrangler d1 migrations apply zeinange-db --remote   # migrations en attente uniquement
-npx wrangler deploy                                     # Worker zeinange
+npx wrangler deploy --config wrangler.toml               # Worker zeinange (le crochet [build] compile la PWA)
 ```
 
 Ordre recommandé : migrations, puis build PWA, puis déploiement du Worker.
@@ -106,7 +110,7 @@ Réglages attendus dans la console Cloudflare (Workers & Pages → `zeinange` �
 |---|---|
 | Branche de production | `main` |
 | Répertoire racine | `/` (racine du dépôt) |
-| Commande de build | `npm ci` (facultatif, voir ci-dessous) |
+| Commande de build | `npm ci` puis compilation gérée par le crochet Wrangler |
 | Commande de déploiement | `npx wrangler deploy --config workers/zeinange-api/wrangler.toml` |
 | Version de Node | 20 ou 22 (le build de la PWA ne requiert pas Node 24) |
 
