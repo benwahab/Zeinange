@@ -7,11 +7,12 @@ ce qui reste à faire, et ce qui attend une décision non technique.
 
 | Élément | État | Preuve |
 |---|---|---|
-| Worker `zeinange` (API + PWA) | déployé | `npx wrangler deploy` → version `31a89e7a` |
+| Worker `zeinange` (API + PWA) | déployé | `npx wrangler deploy` → version `8452e3f1` (API Cloudflare : `workers/scripts/zeinange/deployments`) |
 | Base D1 `zeinange-db` | schéma + données de référence appliqués | `wrangler d1 migrations apply --remote` |
 | R2 `zeinange-documents` | bucket privé lié | reliquat `env.DOCUMENTS` confirmé au déploiement |
 | Migrations | `0001_init.sql`, `0002_seed_reference.sql` | rejouables, idempotentes par suivi wrangler |
 | Tests automatisés | 47 tests Vitest (5 fichiers) | `npx vitest run` |
+| Compilation avant déploiement | crochet `[build]` de `wrangler.toml` (`npm run build`) | vérifié sur clone propre, voir `docs/DEPLOYMENT.md` |
 | Typecheck API / frontend | aucun diagnostic | `npx tsc --noEmit` |
 | Build PWA | 435 Ko JS (118 Ko gzip), 46 Ko CSS | `npm run build` |
 
@@ -37,7 +38,7 @@ ce qui reste à faire, et ce qui attend une décision non technique.
 
 | Exigence | État |
 |---|---|
-| Présentation du service dans le catalogue | rédigée, **non publiée** (statut `draft`) |
+| Présentation du service dans le catalogue | rédigée, **non publiée** (statut `draft`) : la catégorie n'apparaît plus dans `/api/public/catalog` tant qu'aucune prestation n'est active |
 | Demande et devis | possibles techniquement, bloqués tant que le service n'est pas actif |
 | Accès restreint à l'adresse d'intervention | appliqué : adresse et consignes de sécurité uniquement pour les porteurs de `interventions.read` du périmètre et l'intervenant affecté |
 | Dates, horaires, durée de mission | pris en charge par la réservation et l'intervention |
