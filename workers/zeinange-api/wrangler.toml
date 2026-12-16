@@ -17,7 +17,8 @@ command = "npm run build"
 [assets]
 directory = "../../web/dist"
 binding = "ASSETS"
-not_found_handling = "single-page-application"
+# Pas de repli automatique : le Worker décide (index.html pour les navigations, 404 pour les fichiers).
+not_found_handling = "none"
 run_worker_first = true
 
 [vars]

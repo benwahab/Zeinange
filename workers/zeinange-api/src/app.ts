@@ -69,17 +69,28 @@ function cacheControlFor(pathname: string): string {
   return "public, max-age=0, must-revalidate";
 }
 
+const STATIC_PREFIXES = ["/assets/", "/icons/"];
+const FILE_EXTENSION = /\.[a-z0-9]{2,12}$/i;
+
+/** Requête de fichier (script, style, image, manifeste…) par opposition à une navigation. */
+export function isStaticRequest(pathname: string): boolean {
+  return STATIC_PREFIXES.some((prefix) => pathname.startsWith(prefix)) || FILE_EXTENSION.test(pathname);
+}
+
 /**
  * Sert la PWA depuis le binding ASSETS en réappliquant les en-têtes de sécurité :
  * les réponses d'assets ont des en-têtes immuables et n'héritent pas de `securityHeaders`.
+ * Seules les navigations retombent sur index.html : un fichier absent doit rester un 404,
+ * sinon un HTML est mis en cache à la place d'un script avec `immutable` pendant un an.
  */
 async function serveAsset(c: Context<AppEnv>): Promise<Response> {
   const url = new URL(c.req.url);
   const isRead = c.req.method === "GET" || c.req.method === "HEAD";
+  const staticRequest = isStaticRequest(url.pathname);
   let response = await c.env.ASSETS.fetch(c.req.raw);
 
   const acceptsHtml = (c.req.header("accept") ?? "").includes("text/html");
-  if (isRead && acceptsHtml && (response.status === 404 || response.status === 405)) {
+  if (!staticRequest && isRead && acceptsHtml && (response.status === 404 || response.status === 405)) {
     response = await c.env.ASSETS.fetch(
       new Request(new URL("/index.html", url).toString(), { method: c.req.method, headers: c.req.raw.headers }),
     );
@@ -87,7 +98,7 @@ async function serveAsset(c: Context<AppEnv>): Promise<Response> {
 
   const headers = new Headers(response.headers);
   securityHeaders(headers, url);
-  headers.set("Cache-Control", cacheControlFor(url.pathname));
+  headers.set("Cache-Control", response.status === 404 ? "no-store" : cacheControlFor(url.pathname));
   headers.set("X-Request-Id", c.get("requestId"));
   return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
 }

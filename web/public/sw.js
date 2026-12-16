@@ -2,7 +2,7 @@
  * Stratégie : coquille applicative mise en cache, réseau d'abord pour la navigation,
  * cache-first pour les ressources versionnées, aucun cache des réponses /api.
  */
-const VERSION = "zeinange-v1";
+const VERSION = "zeinange-v2";
 const SHELL_CACHE = `${VERSION}-shell`;
 const ASSET_CACHE = `${VERSION}-assets`;
 const SHELL_URLS = ["/", "/index.html", "/offline.html", "/manifest.webmanifest", "/icons/icon-192.png"];
@@ -57,8 +57,12 @@ self.addEventListener("fetch", (event) => {
         (cached) =>
           cached ??
           fetch(request).then((response) => {
-            const copy = response.clone();
-            caches.open(ASSET_CACHE).then((cache) => cache.put(request, copy));
+            // Un 404 ou un HTML ne doit jamais être conservé sous une URL de fichier.
+            const type = response.headers.get("content-type") || "";
+            if (response.ok && !type.includes("text/html")) {
+              const copy = response.clone();
+              caches.open(ASSET_CACHE).then((cache) => cache.put(request, copy));
+            }
             return response;
           }),
       ),
