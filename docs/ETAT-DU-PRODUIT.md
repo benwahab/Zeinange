@@ -57,7 +57,7 @@ opérationnelle, responsabilité qui reste hors plateforme.
 
 | Sujet | État | Suite |
 |---|---|---|
-| Fond mosaïque de l'accueil | dalles de faïence turquoise dessinées en SVG, deux plans de netteté (un lointain flou, un rapproché légèrement adouci), lumière venant de la gauche pour dégager le titre, fondu avant la section « Comment ça marche » ; tailles et flou adaptés sous 640 px | — |
+| Fond de l'accueil | faille lumineuse : masses de roche teal presque noires à droite et sur le bord gauche, colonne de brume et de lumière à gauche, strates de filaments ; écran de blanc derrière la colonne de texte pour tenir le contraste ; fondu avant « Nos services ». Dessiné en SVG (`web/public/illustrations/fond-canyon.svg`, 5,7 Ko), aucune photo | — |
 | Finitions de navigation | soulignement qui se déploie sous les liens de l'en-tête et du pied de page (survol et clavier), logo et bouton d'en-tête qui se soulèvent, chevron du lien « Tout le catalogue », entrées du menu mobile qui glissent | — |
 | Animations de l'accueil | apparition en fondu montant, survol des tuiles (élévation, halo menthe, pastille inversée, chevron qui glisse), survol des étapes, reflet sur la bande d'appel ; tout se coupe avec `prefers-reduced-motion` | — |
 | Champs mot de passe | composant `PasswordInput` : bascule afficher/masquer (œil) sur connexion, inscription, réinitialisation et changement de mot de passe (client et intervenant) | — |

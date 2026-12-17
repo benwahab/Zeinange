@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 620" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="ciel" x1="0.1" y1="0" x2="0.9" y2="1">
+      <stop offset="0" stop-color="#062725"/>
+      <stop offset="0.45" stop-color="#0d5a52"/>
+      <stop offset="1" stop-color="#041e1d"/>
+    </linearGradient>
+
+    <radialGradient id="lumiere" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="1"/>
+      <stop offset="0.26" stop-color="#eefefa" stop-opacity="0.95"/>
+      <stop offset="0.5" stop-color="#a9f6e5" stop-opacity="0.5"/>
+      <stop offset="0.76" stop-color="#2dd4bf" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#14b8a6" stop-opacity="0"/>
+    </radialGradient>
+
+    <radialGradient id="vignette" cx="0.3" cy="0.42" r="0.8">
+      <stop offset="0.4" stop-color="#021514" stop-opacity="0"/>
+      <stop offset="1" stop-color="#021514" stop-opacity="0.5"/>
+    </radialGradient>
+
+    <filter id="roche" x="-30%" y="-30%" width="160%" height="160%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.002 0.009" numOctaves="3" seed="13" result="b"/>
+      <feDisplacementMap in="SourceGraphic" in2="b" scale="170" xChannelSelector="R" yChannelSelector="G"/>
+      <feGaussianBlur stdDeviation="6"/>
+    </filter>
+
+    <filter id="roche-loin" x="-30%" y="-30%" width="160%" height="160%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.0016 0.006" numOctaves="2" seed="3" result="b"/>
+      <feDisplacementMap in="SourceGraphic" in2="b" scale="130" xChannelSelector="R" yChannelSelector="G"/>
+      <feGaussianBlur stdDeviation="20"/>
+    </filter>
+
+    <filter id="brume" x="-30%" y="-30%" width="160%" height="160%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.005 0.02" numOctaves="3" seed="29" result="b"/>
+      <feDisplacementMap in="SourceGraphic" in2="b" scale="120" xChannelSelector="R" yChannelSelector="G"/>
+      <feGaussianBlur stdDeviation="8"/>
+    </filter>
+
+    <filter id="filament" x="-30%" y="-30%" width="160%" height="160%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.007 0.022" numOctaves="2" seed="37" result="b"/>
+      <feDisplacementMap in="SourceGraphic" in2="b" scale="95" xChannelSelector="R" yChannelSelector="G"/>
+      <feGaussianBlur stdDeviation="3"/>
+    </filter>
+
+    <filter id="halo" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="48"/>
+    </filter>
+  </defs>
+
+  <rect width="1600" height="620" fill="url(#ciel)"/>
+
+  <ellipse cx="500" cy="300" rx="430" ry="470" fill="url(#lumiere)" filter="url(#halo)"/>
+
+  <g filter="url(#roche-loin)">
+    <path d="M-140 -60 L150 -60 C110 130 90 250 130 380 C165 490 80 560 100 680 L-140 680 Z" fill="#0b4a45" opacity="0.9"/>
+    <path d="M980 -60 L1740 -60 L1740 680 L1010 680 C1050 560 1120 470 1075 350 C1030 230 1090 120 1020 20 Z" fill="#0b4a45" opacity="0.9"/>
+  </g>
+
+  <g filter="url(#brume)">
+    <path d="M240 0 L297 103 L264 207 L240 310 L215 413 L183 517 L241 620 L310 620 L261 517 L288 413 L309 310 L330 207 L357 103 L309 0 Z" fill="#f4fffc" opacity="0.32"/>
+    <path d="M351 0 L315 103 L300 207 L287 310 L280 413 L329 517 L350 620 L401 620 L383 517 L341 413 L347 310 L358 207 L372 103 L401 0 Z" fill="#e0fdf6" opacity="0.3"/>
+    <path d="M374 0 L367 103 L362 207 L367 310 L405 413 L406 517 L373 620 L425 620 L453 517 L452 413 L420 310 L415 207 L420 103 L426 0 Z" fill="#c6faee" opacity="0.28"/>
+    <path d="M413 0 L415 103 L447 207 L523 310 L490 413 L412 517 L413 620 L480 620 L478 517 L545 413 L573 310 L508 207 L482 103 L480 0 Z" fill="#a9f6e5" opacity="0.26"/>
+    <path d="M510 0 L531 103 L559 207 L526 310 L491 413 L503 517 L510 620 L580 620 L575 517 L564 413 L594 310 L622 207 L599 103 L580 0 Z" fill="#8ef0dc" opacity="0.24"/>
+    <path d="M633 0 L659 103 L569 207 L522 310 L569 413 L589 517 L634 620 L688 620 L650 517 L633 413 L593 310 L633 207 L710 103 L687 0 Z" fill="#76e8d3" opacity="0.22"/>
+    <path d="M681 0 L637 103 L632 207 L659 310 L668 413 L683 517 L680 620 L756 620 L759 517 L746 413 L739 310 L715 207 L720 103 L757 0 Z" fill="#5fdfc8" opacity="0.2"/>
+    <path d="M671 0 L690 103 L748 207 L755 310 L772 413 L744 517 L670 620 L765 620 L828 517 L852 413 L837 310 L831 207 L782 103 L766 0 Z" fill="#4cd4bc" opacity="0.18"/>
+  </g>
+
+  <ellipse cx="470" cy="250" rx="210" ry="270" fill="#ffffff" opacity="0.7" filter="url(#halo)"/>
+
+  <g filter="url(#filament)">
+    <path d="M330 -20 C360 150, 306 290, 346 420 C376 520, 324 570, 334 640" stroke="#f6fffd" stroke-width="2" fill="none" opacity="0.3"/>
+    <path d="M400 -20 C430 150, 376 290, 416 420 C446 520, 394 570, 404 640" stroke="#f6fffd" stroke-width="4" fill="none" opacity="0.265"/>
+    <path d="M470 -20 C500 150, 446 290, 486 420 C516 520, 464 570, 474 640" stroke="#f6fffd" stroke-width="3" fill="none" opacity="0.23"/>
+    <path d="M545 -20 C575 150, 521 290, 561 420 C591 520, 539 570, 549 640" stroke="#f6fffd" stroke-width="4" fill="none" opacity="0.195"/>
+    <path d="M620 -20 C650 150, 596 290, 636 420 C666 520, 614 570, 624 640" stroke="#f6fffd" stroke-width="3" fill="none" opacity="0.16"/>
+    <path d="M690 -20 C720 150, 666 290, 706 420 C736 520, 684 570, 694 640" stroke="#f6fffd" stroke-width="2" fill="none" opacity="0.125"/>
+  </g>
+
+  <g filter="url(#roche)">
+    <path d="M-140 -60 L110 -60 C75 130 55 250 95 380 C130 495 45 560 65 680 L-140 680 Z" fill="#031a19"/>
+    <path d="M950 -60 L1740 -60 L1740 680 L985 680 C1025 560 1095 470 1050 350 C1005 230 1065 120 995 15 Z" fill="#031a19"/>
+    <path d="M300 -80 C470 20 640 10 830 -80 L1020 -80 C880 90 620 130 430 80 C360 60 320 0 300 -80 Z" fill="#041d1c"/>
+  </g>
+
+  <rect width="1600" height="620" fill="url(#vignette)"/>
+</svg>
