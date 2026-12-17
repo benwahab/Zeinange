@@ -57,6 +57,7 @@ opérationnelle, responsabilité qui reste hors plateforme.
 
 | Sujet | État | Suite |
 |---|---|---|
+| Finitions de navigation | soulignement qui se déploie sous les liens de l'en-tête et du pied de page (survol et clavier), logo et bouton d'en-tête qui se soulèvent, chevron du lien « Tout le catalogue », entrées du menu mobile qui glissent | — |
 | Animations de l'accueil | apparition en fondu montant, survol des tuiles (élévation, halo menthe, pastille inversée, chevron qui glisse), survol des étapes, reflet sur la bande d'appel ; tout se coupe avec `prefers-reduced-motion` | — |
 | Champs mot de passe | composant `PasswordInput` : bascule afficher/masquer (œil) sur connexion, inscription, réinitialisation et changement de mot de passe (client et intervenant) | — |
 | Envoi réel des e-mails | implémenté, **inactif** : aucun domaine ZEINANGE rattaché à Cloudflare Email, aucun binding `send_email`, `email_sender_address` vide. Vérifié en production le 16/12/2026 : le message de vérification est créé puis stocké `queued` | rattacher un domaine (ex. `zeinange.com`), activer Email Routing, ajouter `[[send_email]] name = "EMAIL"`, renseigner `email_sender_address`, puis renvoyer depuis `/admin/emails` |

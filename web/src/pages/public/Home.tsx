@@ -149,8 +149,16 @@ export default function HomePage() {
           <h2 id="services-titre" className="text-2xl font-bold sm:text-3xl">
             Nos services
           </h2>
-          <Link to="/services" className="text-sm font-semibold text-teal-700 hover:text-teal-800">
+          <Link
+            to="/services"
+            className="group inline-flex items-center gap-1 text-sm font-semibold text-teal-700 transition-colors duration-300 hover:text-teal-800"
+          >
             Tout le catalogue
+            <Icon
+              name="chevron"
+              size={15}
+              className="transition-transform duration-300 group-hover:translate-x-1"
+            />
           </Link>
         </div>
 

@@ -42,7 +42,11 @@ export function PublicLayout({ children }: { children: ReactNode }) {
     <div className="flex min-h-dvh flex-col">
       <header className="sticky top-0 z-40 border-b border-white/60 bg-white/80 backdrop-blur">
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-3">
-          <Link to="/" aria-label="ZEINANGE, accueil">
+          <Link
+            to="/"
+            aria-label="ZEINANGE, accueil"
+            className="inline-block transition-transform duration-300 hover:scale-[1.02]"
+          >
             <Logo />
           </Link>
 
@@ -53,9 +57,12 @@ export function PublicLayout({ children }: { children: ReactNode }) {
                 to={link.to}
                 end={link.to === "/"}
                 className={({ isActive }) =>
-                  `rounded-full px-4 py-2 text-sm font-medium transition ${
-                    isActive ? "bg-aqua-100 text-teal-900" : "text-ink-700 hover:bg-ink-900/5"
-                  }`
+                  [
+                    "relative px-4 py-2 text-sm font-medium transition-colors duration-300",
+                    "after:absolute after:inset-x-4 after:bottom-0.5 after:h-0.5 after:origin-left after:rounded-full after:bg-teal-600 after:transition-transform after:duration-300",
+                    "hover:text-teal-800 hover:after:scale-x-100 focus-visible:after:scale-x-100",
+                    isActive ? "text-teal-900 after:scale-x-100" : "text-ink-700 after:scale-x-0",
+                  ].join(" ")
                 }
               >
                 {link.label}
@@ -73,7 +80,11 @@ export function PublicLayout({ children }: { children: ReactNode }) {
                 <Button variant="ghost" size="sm" onClick={() => navigate("/connexion")}>
                   Se connecter
                 </Button>
-                <Button size="sm" onClick={() => navigate("/inscription")}>
+                <Button
+                  size="sm"
+                  className="hover:-translate-y-0.5 hover:shadow-[0_14px_26px_-14px_rgba(13,148,136,1)] motion-reduce:hover:translate-y-0"
+                  onClick={() => navigate("/inscription")}
+                >
                   Créer un compte
                 </Button>
               </>
@@ -100,7 +111,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
                   key={link.to}
                   to={link.to}
                   end={link.to === "/"}
-                  className="rounded-2xl px-4 py-3 text-sm font-medium text-ink-800 hover:bg-aqua-50"
+                  className="rounded-2xl px-4 py-3 text-sm font-medium text-ink-800 transition duration-300 hover:translate-x-1 hover:bg-aqua-50 hover:text-teal-800 motion-reduce:hover:translate-x-0"
                 >
                   {link.label}
                 </NavLink>
@@ -136,17 +147,17 @@ export function PublicLayout({ children }: { children: ReactNode }) {
             <p className="text-sm font-semibold text-ink-800">Prestations</p>
             <ul className="mt-3 space-y-2 text-sm text-ink-500">
               <li>
-                <Link to="/#services" className="hover:text-teal-700">
+                <Link to="/#services" className="link-underline hover:text-teal-700">
                   Nos prestations
                 </Link>
               </li>
               <li>
-                <Link to="/services" className="hover:text-teal-700">
+                <Link to="/services" className="link-underline hover:text-teal-700">
                   Catalogue des services
                 </Link>
               </li>
               <li>
-                <Link to="/demande" className="hover:text-teal-700">
+                <Link to="/demande" className="link-underline hover:text-teal-700">
                   Demander une prestation
                 </Link>
               </li>
@@ -156,12 +167,12 @@ export function PublicLayout({ children }: { children: ReactNode }) {
             <p className="text-sm font-semibold text-ink-800">Votre compte</p>
             <ul className="mt-3 space-y-2 text-sm text-ink-500">
               <li>
-                <Link to="/connexion" className="hover:text-teal-700">
+                <Link to="/connexion" className="link-underline hover:text-teal-700">
                   Se connecter
                 </Link>
               </li>
               <li>
-                <Link to="/inscription" className="hover:text-teal-700">
+                <Link to="/inscription" className="link-underline hover:text-teal-700">
                   Créer un compte client
                 </Link>
               </li>
@@ -171,17 +182,17 @@ export function PublicLayout({ children }: { children: ReactNode }) {
             <p className="text-sm font-semibold text-ink-800">Informations</p>
             <ul className="mt-3 space-y-2 text-sm text-ink-500">
               <li>
-                <Link to="/confidentialite" className="hover:text-teal-700">
+                <Link to="/confidentialite" className="link-underline hover:text-teal-700">
                   Confidentialité
                 </Link>
               </li>
               <li>
-                <Link to="/conditions" className="hover:text-teal-700">
+                <Link to="/conditions" className="link-underline hover:text-teal-700">
                   Conditions d'utilisation
                 </Link>
               </li>
               <li>
-                <Link to="/contact" className="hover:text-teal-700">
+                <Link to="/contact" className="link-underline hover:text-teal-700">
                   Contact
                 </Link>
               </li>
