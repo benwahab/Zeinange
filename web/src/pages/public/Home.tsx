@@ -4,6 +4,40 @@ import type { PublicConfig, ServiceCategoryPublic, ServicePublic } from "../../l
 import { Icon } from "../../components/icons";
 import { serviceIcon } from "../../components/serviceIcons";
 import { Button, Card } from "../../components/ui";
+import { HeroCarousel, type Slide } from "../../components/HeroCarousel";
+
+const HERO_SLIDES: Slide[] = [
+  {
+    src: "/illustrations/personnes-agees.svg",
+    alt: "Un fauteuil confortable et une canne, pour l'accompagnement des personnes âgées",
+    label: "Accompagnement des personnes âgées",
+  },
+  {
+    src: "/illustrations/garde-malade.svg",
+    alt: "Une présence au chevet d'une personne malade, garde-malade non médicale",
+    label: "Garde-malade non médicale",
+  },
+  {
+    src: "/illustrations/accompagnement-perinatal.svg",
+    alt: "Un accompagnement avant et après l'accouchement",
+    label: "Accompagnement périnatal",
+  },
+  {
+    src: "/illustrations/maternite-petite-enfance.svg",
+    alt: "Du soutien auprès d'une jeune maman et de son nourrisson",
+    label: "Maternité et petite enfance",
+  },
+  {
+    src: "/illustrations/aide-domicile.svg",
+    alt: "De l'aide concrète au domicile, pour le quotidien et le bien-être",
+    label: "Aide à domicile et bien-être",
+  },
+  {
+    src: "/illustrations/securite-domicile.svg",
+    alt: "Une présence de sécurité au domicile, sur une mission définie",
+    label: "Agent de sécurité à domicile",
+  },
+];
 
 const STEPS = [
   {
@@ -126,18 +160,8 @@ export default function HomePage() {
             </ul>
           </div>
 
-          {/* Deux animations distinctes : l'apparition sur l'enveloppe, la
-              respiration sur l'image. Les déclarer sur le même élément se
-              neutraliserait, `animation` étant un raccourci. */}
           <div className="reveal mx-auto w-full max-w-md lg:max-w-none" style={{ animationDelay: "120ms" }}>
-            <img
-              src="/illustrations/hero-famille.svg"
-              alt="Une maison entourée de proches"
-              width={520}
-              height={400}
-              decoding="async"
-              className="animate-float w-full rounded-[2rem] shadow-float"
-            />
+            <HeroCarousel slides={HERO_SLIDES} ariaLabel="Nos prestations en images" />
           </div>
         </div>
       </section>
