@@ -70,7 +70,9 @@ export default function HomePage() {
   const services = (catalog.data?.categories ?? []).flatMap((category) => category.services);
 
   return (
-    <div>
+    <div className="relative">
+      <div className="home-mosaic" aria-hidden="true" />
+      <div className="relative z-10">
       <section aria-labelledby="accueil-titre">
         <div className="mx-auto grid w-full max-w-6xl items-center gap-8 px-4 pb-8 pt-8 sm:pt-12 lg:grid-cols-[1.1fr_0.9fr] lg:gap-12">
           <div>
@@ -248,6 +250,7 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+      </div>
     </div>
   );
 }

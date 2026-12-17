@@ -109,6 +109,70 @@
     transform: scaleX(1);
   }
 
+  /* Fond mosaïque de l'accueil.
+     Deux plans de tuiles : un lointain très flou, un rapproché plus net. Le
+     décalage de netteté crée la profondeur ; le masque dissout la mosaïque
+     avant la section « Comment ça marche ». */
+  .home-mosaic {
+    --mosaic-tile: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27344%27%20height%3D%27344%27%20viewBox%3D%270%200%20344%20344%27%3E%3Crect%20width%3D%27344%27%20height%3D%27344%27%20fill%3D%27%2357c3ac%27%2F%3E%3Cg%20stroke%3D%27%23e8fdf7%27%20stroke-width%3D%271%27%20stroke-linejoin%3D%27round%27%3E%3Cpolygon%20points%3D%2743.0%2C0.0%2086.0%2C43.0%2043.0%2C86.0%200.0%2C43.0%27%20fill%3D%27%2363c9b3%27%2F%3E%3Cpolygon%20points%3D%270.0%2C0.0%2043.0%2C0.0%200.0%2C43.0%27%20fill%3D%27%2358c1aa%27%2F%3E%3Cpolygon%20points%3D%2786.0%2C0.0%2086.0%2C43.0%2043.0%2C0.0%27%20fill%3D%27%2397e3d2%27%2F%3E%3Cpolygon%20points%3D%270.0%2C86.0%200.0%2C43.0%2043.0%2C86.0%27%20fill%3D%27%2358c1aa%27%2F%3E%3Cpolygon%20points%3D%2786.0%2C86.0%2043.0%2C86.0%2086.0%2C43.0%27%20fill%3D%27%2358c1aa%27%2F%3E%3Cpolygon%20points%3D%27129.0%2C0.0%20172.0%2C43.0%20129.0%2C86.0%2086.0%2C43.0%27%20fill%3D%27%2363c9b3%27%2F%3E%3Cpolygon%20points%3D%2786.0%2C0.0%20129.0%2C0.0%2086.0%2C43.0%27%20fill%3D%27%2363c9b3%27%2F%3E%3Cpolygon%20points%3D%27172.0%2C0.0%20172.0%2C43.0%20129.0%2C0.0%27%20fill%3D%27%2397e3d2%27%2F%3E%3Cpolygon%20points%3D%2786.0%2C86.0%2086.0%2C43.0%20129.0%2C86.0%27%20fill%3D%27%2358c1aa%27%2F%3E%3Cpolygon%20points%3D%27172.0%2C86.0%20129.0%2C86.0%20172.0%2C43.0%27%20fill%3D%27%2397e3d2%27%2F%3E%3Cpolygon%20points%3D%27215.0%2C0.0%20258.0%2C43.0%20215.0%2C86.0%20172.0%2C43.0%27%20fill%3D%27%236ecfba%27%2F%3E%3Cpolygon%20points%3D%27172.0%2C0.0%20215.0%2C0.0%20172.0%2C43.0%27%20fill%3D%27%236ecfba%27%2F%3E%3Cpolygon%20points%3D%27258.0%2C0.0%20258.0%2C43.0%20215.0%2C0.0%27%20fill%3D%27%2358c1aa%27%2F%3E%3Cpolygon%20points%3D%27172.0%2C86.0%20172.0%2C43.0%20215.0%2C86.0%27%20fill%3D%27%2397e3d2%27%2F%3E%3Cpolygon%20points%3D%27258.0%2C86.0%20215.0%2C86.0%20258.0%2C43.0%27%20fill%3D%27%2363c9b3%27%2F%3E%3Cpolygon%20points%3D%27301.0%2C0.0%20344.0%2C43.0%20301.0%2C86.0%20258.0%2C43.0%27%20fill%3D%27%2375d3bd%27%2F%3E%3Cpolygon%20points%3D%27258.0%2C0.0%20301.0%2C0.0%20258.0%2C43.0%27%20fill%3D%27%2397e3d2%27%2F%3E%3Cpolygon%20points%3D%27344.0%2C0.0%20344.0%2C43.0%20301.0%2C0.0%27%20fill%3D%27%2358c1aa%27%2F%3E%3Cpolygon%20points%3D%27258.0%2C86.0%20258.0%2C43.0%20301.0%2C86.0%27%20fill%3D%27%236ecfba%27%2F%3E%3Cpolygon%20points%3D%27344.0%2C86.0%20301.0%2C86.0%20344.0%2C43.0%27%20fill%3D%27%237ad6c1%27%2F%3E%3Cpolygon%20points%3D%2743.0%2C86.0%2086.0%2C129.0%2043.0%2C172.0%200.0%2C129.0%27%20fill%3D%27%2363c9b3%27%2F%3E%3Cpolygon%20points%3D%270.0%2C86.0%2043.0%2C86.0%200.0%2C129.0%27%20fill%3D%27%238addc9%27%2F%3E%3Cpolygon%20points%3D%2786.0%2C86.0%2086.0%2C129.0%2043.0%2C86.0%27%20fill%3D%27%236ecfba%27%2F%3E%3Cpolygon%20points%3D%270.0%2C172.0%200.0%2C129.0%2043.0%2C172.0%27%20fill%3D%27%237ad6c1%27%2F%3E%3Cpolygon%20points%3D%2786.0%2C172.0%2043.0%2C172.0%2086.0%2C129.0%27%20fill%3D%27%2397e3d2%27%2F%3E%3Cpolygon%20points%3D%27129.0%2C86.0%20172.0%2C129.0%20129.0%2C172.0%2086.0%2C129.0%27%20fill%3D%27%2358c1aa%27%2F%3E%3Cpolygon%20points%3D%2786.0%2C86.0%20129.0%2C86.0%2086.0%2C129.0%27%20fill%3D%27%2375d3bd%27%2F%3E%3Cpolygon%20points%3D%27172.0%2C86.0%20172.0%2C129.0%20129.0%2C86.0%27%20fill%3D%27%2375d3bd%27%2F%3E%3Cpolygon%20points%3D%2786.0%2C172.0%2086.0%2C129.0%20129.0%2C172.0%27%20fill%3D%27%237ad6c1%27%2F%3E%3Cpolygon%20points%3D%27172.0%2C172.0%20129.0%2C172.0%20172.0%2C129.0%27%20fill%3D%27%2397e3d2%27%2F%3E%3Cpolygon%20points%3D%27215.0%2C86.0%20258.0%2C129.0%20215.0%2C172.0%20172.0%2C129.0%27%20fill%3D%27%2363c9b3%27%2F%3E%3Cpolygon%20points%3D%27172.0%2C86.0%20215.0%2C86.0%20172.0%2C129.0%27%20fill%3D%27%2363c9b3%27%2F%3E%3Cpolygon%20points%3D%27258.0%2C86.0%20258.0%2C129.0%20215.0%2C86.0%27%20fill%3D%27%2375d3bd%27%2F%3E%3Cpolygon%20points%3D%27172.0%2C172.0%20172.0%2C129.0%20215.0%2C172.0%27%20fill%3D%27%2375d3bd%27%2F%3E%3Cpolygon%20points%3D%27258.0%2C172.0%20215.0%2C172.0%20258.0%2C129.0%27%20fill%3D%27%2397e3d2%27%2F%3E%3Cpolygon%20points%3D%27301.0%2C86.0%20344.0%2C129.0%20301.0%2C172.0%20258.0%2C129.0%27%20fill%3D%27%2375d3bd%27%2F%3E%3Cpolygon%20points%3D%27258.0%2C86.0%20301.0%2C86.0%20258.0%2C129.0%27%20fill%3D%27%236ecfba%27%2F%3E%3Cpolygon%20points%3D%27344.0%2C86.0%20344.0%2C129.0%20301.0%2C86.0%27%20fill%3D%27%2397e3d2%27%2F%3E%3Cpolygon%20points%3D%27258.0%2C172.0%20258.0%2C129.0%20301.0%2C172.0%27%20fill%3D%27%237ad6c1%27%2F%3E%3Cpolygon%20points%3D%27344.0%2C172.0%20301.0%2C172.0%20344.0%2C129.0%27%20fill%3D%27%2358c1aa%27%2F%3E%3Cpolygon%20points%3D%2743.0%2C172.0%2086.0%2C215.0%2043.0%2C258.0%200.0%2C215.0%27%20fill%3D%27%2397e3d2%27%2F%3E%3Cpolygon%20points%3D%270.0%2C172.0%2043.0%2C172.0%200.0%2C215.0%27%20fill%3D%27%237ad6c1%27%2F%3E%3Cpolygon%20points%3D%2786.0%2C172.0%2086.0%2C215.0%2043.0%2C172.0%27%20fill%3D%27%237ad6c1%27%2F%3E%3Cpolygon%20points%3D%270.0%2C258.0%200.0%2C215.0%2043.0%2C258.0%27%20fill%3D%27%237ad6c1%27%2F%3E%3Cpolygon%20points%3D%2786.0%2C258.0%2043.0%2C258.0%2086.0%2C215.0%27%20fill%3D%27%236ecfba%27%2F%3E%3Cpolygon%20points%3D%27129.0%2C172.0%20172.0%2C215.0%20129.0%2C258.0%2086.0%2C215.0%27%20fill%3D%27%236ecfba%27%2F%3E%3Cpolygon%20points%3D%2786.0%2C172.0%20129.0%2C172.0%2086.0%2C215.0%27%20fill%3D%27%2397e3d2%27%2F%3E%3Cpolygon%20points%3D%27172.0%2C172.0%20172.0%2C215.0%20129.0%2C172.0%27%20fill%3D%27%237ad6c1%27%2F%3E%3Cpolygon%20points%3D%2786.0%2C258.0%2086.0%2C215.0%20129.0%2C258.0%27%20fill%3D%27%2358c1aa%27%2F%3E%3Cpolygon%20points%3D%27172.0%2C258.0%20129.0%2C258.0%20172.0%2C215.0%27%20fill%3D%27%2363c9b3%27%2F%3E%3Cpolygon%20points%3D%27215.0%2C172.0%20258.0%2C215.0%20215.0%2C258.0%20172.0%2C215.0%27%20fill%3D%27%238addc9%27%2F%3E%3Cpolygon%20points%3D%27172.0%2C172.0%20215.0%2C172.0%20172.0%2C215.0%27%20fill%3D%27%2363c9b3%27%2F%3E%3Cpolygon%20points%3D%27258.0%2C172.0%20258.0%2C215.0%20215.0%2C172.0%27%20fill%3D%27%2397e3d2%27%2F%3E%3Cpolygon%20points%3D%27172.0%2C258.0%20172.0%2C215.0%20215.0%2C258.0%27%20fill%3D%27%2358c1aa%27%2F%3E%3Cpolygon%20points%3D%27258.0%2C258.0%20215.0%2C258.0%20258.0%2C215.0%27%20fill%3D%27%236ecfba%27%2F%3E%3Cpolygon%20points%3D%27301.0%2C172.0%20344.0%2C215.0%20301.0%2C258.0%20258.0%2C215.0%27%20fill%3D%27%2397e3d2%27%2F%3E%3Cpolygon%20points%3D%27258.0%2C172.0%20301.0%2C172.0%20258.0%2C215.0%27%20fill%3D%27%236ecfba%27%2F%3E%3Cpolygon%20points%3D%27344.0%2C172.0%20344.0%2C215.0%20301.0%2C172.0%27%20fill%3D%27%2375d3bd%27%2F%3E%3Cpolygon%20points%3D%27258.0%2C258.0%20258.0%2C215.0%20301.0%2C258.0%27%20fill%3D%27%238addc9%27%2F%3E%3Cpolygon%20points%3D%27344.0%2C258.0%20301.0%2C258.0%20344.0%2C215.0%27%20fill%3D%27%2363c9b3%27%2F%3E%3Cpolygon%20points%3D%2743.0%2C258.0%2086.0%2C301.0%2043.0%2C344.0%200.0%2C301.0%27%20fill%3D%27%237ad6c1%27%2F%3E%3Cpolygon%20points%3D%270.0%2C258.0%2043.0%2C258.0%200.0%2C301.0%27%20fill%3D%27%2375d3bd%27%2F%3E%3Cpolygon%20points%3D%2786.0%2C258.0%2086.0%2C301.0%2043.0%2C258.0%27%20fill%3D%27%237ad6c1%27%2F%3E%3Cpolygon%20points%3D%270.0%2C344.0%200.0%2C301.0%2043.0%2C344.0%27%20fill%3D%27%2363c9b3%27%2F%3E%3Cpolygon%20points%3D%2786.0%2C344.0%2043.0%2C344.0%2086.0%2C301.0%27%20fill%3D%27%2375d3bd%27%2F%3E%3Cpolygon%20points%3D%27129.0%2C258.0%20172.0%2C301.0%20129.0%2C344.0%2086.0%2C301.0%27%20fill%3D%27%238addc9%27%2F%3E%3Cpolygon%20points%3D%2786.0%2C258.0%20129.0%2C258.0%2086.0%2C301.0%27%20fill%3D%27%2363c9b3%27%2F%3E%3Cpolygon%20points%3D%27172.0%2C258.0%20172.0%2C301.0%20129.0%2C258.0%27%20fill%3D%27%2397e3d2%27%2F%3E%3Cpolygon%20points%3D%2786.0%2C344.0%2086.0%2C301.0%20129.0%2C344.0%27%20fill%3D%27%2358c1aa%27%2F%3E%3Cpolygon%20points%3D%27172.0%2C344.0%20129.0%2C344.0%20172.0%2C301.0%27%20fill%3D%27%237ad6c1%27%2F%3E%3Cpolygon%20points%3D%27215.0%2C258.0%20258.0%2C301.0%20215.0%2C344.0%20172.0%2C301.0%27%20fill%3D%27%2375d3bd%27%2F%3E%3Cpolygon%20points%3D%27172.0%2C258.0%20215.0%2C258.0%20172.0%2C301.0%27%20fill%3D%27%238addc9%27%2F%3E%3Cpolygon%20points%3D%27258.0%2C258.0%20258.0%2C301.0%20215.0%2C258.0%27%20fill%3D%27%238addc9%27%2F%3E%3Cpolygon%20points%3D%27172.0%2C344.0%20172.0%2C301.0%20215.0%2C344.0%27%20fill%3D%27%2358c1aa%27%2F%3E%3Cpolygon%20points%3D%27258.0%2C344.0%20215.0%2C344.0%20258.0%2C301.0%27%20fill%3D%27%236ecfba%27%2F%3E%3Cpolygon%20points%3D%27301.0%2C258.0%20344.0%2C301.0%20301.0%2C344.0%20258.0%2C301.0%27%20fill%3D%27%2397e3d2%27%2F%3E%3Cpolygon%20points%3D%27258.0%2C258.0%20301.0%2C258.0%20258.0%2C301.0%27%20fill%3D%27%238addc9%27%2F%3E%3Cpolygon%20points%3D%27344.0%2C258.0%20344.0%2C301.0%20301.0%2C258.0%27%20fill%3D%27%237ad6c1%27%2F%3E%3Cpolygon%20points%3D%27258.0%2C344.0%20258.0%2C301.0%20301.0%2C344.0%27%20fill%3D%27%237ad6c1%27%2F%3E%3Cpolygon%20points%3D%27344.0%2C344.0%20301.0%2C344.0%20344.0%2C301.0%27%20fill%3D%27%2397e3d2%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 980px;
+    overflow: hidden;
+    pointer-events: none;
+    background-color: #e9f8f2;
+    -webkit-mask-image: linear-gradient(#000 0%, #000 36%, rgba(0, 0, 0, 0.28) 62%, transparent 86%);
+    mask-image: linear-gradient(#000 0%, #000 36%, rgba(0, 0, 0, 0.28) 62%, transparent 86%);
+  }
+
+  .home-mosaic::before,
+  .home-mosaic::after {
+    content: "";
+    position: absolute;
+    inset: -12%;
+  }
+
+  /* Plan lointain : les mêmes tuiles, agrandies et très floues. */
+  .home-mosaic::before {
+    background-image: var(--mosaic-tile);
+    background-size: 380px 380px;
+    filter: blur(36px) saturate(1.1);
+    opacity: 0.7;
+  }
+
+  /* Plan rapproché : tuiles légèrement floutées, comme une faïence vue de
+     près mais pas nette. La lumière vient de la gauche, là où se trouve le
+     texte, et s'éteint vers la droite. */
+  .home-mosaic::after {
+    background-image: radial-gradient(
+        68% 92% at 28% 42%,
+        rgba(255, 255, 255, 0.96) 0%,
+        rgba(255, 255, 255, 0.84) 34%,
+        rgba(255, 255, 255, 0.46) 56%,
+        rgba(255, 255, 255, 0) 84%
+      ),
+      var(--mosaic-tile);
+    background-size: auto, 344px 344px;
+    filter: blur(1.4px);
+    opacity: 0.78;
+  }
+
+  @media (max-width: 640px) {
+    .home-mosaic {
+      height: 760px;
+    }
+
+    .home-mosaic::before {
+      background-size: 260px 260px;
+      filter: blur(24px) saturate(1.1);
+    }
+
+    .home-mosaic::after {
+      background-size: auto, 232px 232px;
+      filter: blur(1px);
+    }
+  }
+
   /* Reflet qui traverse la bande d'appel à l'action au survol. */
   .sheen::after {
     content: "";
