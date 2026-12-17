@@ -31,18 +31,29 @@ function ServiceTile({ service }: { service: ServicePublic }) {
     <li className="h-full">
       <Link
         to={`/services/${service.slug}`}
-        className="group flex h-full items-start gap-4 rounded-3xl border border-white/70 bg-white/95 p-4 shadow-card transition hover:-translate-y-0.5 hover:shadow-float"
+        className="group relative flex h-full items-start gap-4 overflow-hidden rounded-3xl border border-white/70 bg-white/95 p-4 shadow-card transition duration-300 ease-out hover:-translate-y-1 hover:border-teal-600/25 hover:shadow-lift motion-reduce:hover:translate-y-0"
       >
-        <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-aqua-100 text-teal-800">
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-br from-turquoise-400/0 via-turquoise-400/0 to-turquoise-400/20 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+        />
+        <span className="relative flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-aqua-100 text-teal-800 transition duration-300 group-hover:scale-105 group-hover:bg-teal-700 group-hover:text-white group-hover:shadow-[0_12px_24px_-12px_rgba(13,148,136,0.95)]">
           <ServiceIcon size={32} strokeWidth={2} aria-hidden="true" />
         </span>
-        <div className="min-w-0 flex-1">
-          <h3 className="text-base font-semibold text-ink-900">{service.name}</h3>
+        <div className="relative min-w-0 flex-1">
+          <h3 className="text-base font-semibold text-ink-900 transition-colors duration-300 group-hover:text-teal-800">
+            {service.name}
+          </h3>
           {description ? (
             <p className="mt-1 text-sm leading-snug text-ink-600">{description}</p>
           ) : null}
-          <span className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-teal-700 group-hover:text-teal-800">
-            Découvrir <Icon name="chevron" size={15} />
+          <span className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-teal-700 transition-colors duration-300 group-hover:text-teal-800">
+            Découvrir{" "}
+            <Icon
+              name="chevron"
+              size={15}
+              className="transition-transform duration-300 group-hover:translate-x-1"
+            />
           </span>
         </div>
       </Link>
@@ -65,32 +76,47 @@ export default function HomePage() {
           <div>
             <h1
               id="accueil-titre"
-              className="text-3xl font-bold leading-tight text-balance sm:text-4xl lg:text-5xl"
+              className="reveal text-3xl font-bold leading-tight text-balance sm:text-4xl lg:text-5xl"
             >
               L'accompagnement de vos proches, <span className="text-teal-700">organisé et suivi</span>.
             </h1>
 
-            <p className="mt-4 max-w-xl text-base leading-relaxed text-ink-600">
+            <p className="reveal mt-4 max-w-xl text-base leading-relaxed text-ink-600" style={{ animationDelay: "80ms" }}>
               Personnes âgées, garde-malade non médicale, périnatal, petite enfance, aide à domicile et
               présence de sécurité. Vous demandez, nous planifions, vous suivez.
             </p>
 
-            <div className="mt-6 flex flex-wrap items-center gap-3">
+            <div className="reveal mt-6 flex flex-wrap items-center gap-3" style={{ animationDelay: "160ms" }}>
               <Link to={requestPath}>
-                <Button size="lg">
-                  Demander une prestation <Icon name="arrow" size={18} />
+                <Button
+                  size="lg"
+                  className="group/cta hover:-translate-y-0.5 hover:bg-teal-700 hover:shadow-[0_18px_34px_-16px_rgba(13,148,136,1)] active:translate-y-0 motion-reduce:hover:translate-y-0"
+                >
+                  Demander une prestation{" "}
+                  <Icon
+                    name="arrow"
+                    size={18}
+                    className="transition-transform duration-300 group-hover/cta:translate-x-1"
+                  />
                 </Button>
               </Link>
               <a href="#services">
-                <Button size="lg" variant="secondary">
+                <Button
+                  size="lg"
+                  variant="secondary"
+                  className="hover:-translate-y-0.5 hover:border-teal-600/40 hover:bg-white hover:shadow-card active:translate-y-0 motion-reduce:hover:translate-y-0"
+                >
                   Voir les services
                 </Button>
               </a>
             </div>
 
-            <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm text-ink-600">
+            <ul className="reveal mt-6 flex flex-wrap gap-x-2 gap-y-1 text-sm text-ink-600" style={{ animationDelay: "240ms" }}>
               {["Intervenants vérifiés", "Tarifs sur devis", "Suivi en ligne"].map((item) => (
-                <li key={item} className="flex items-center gap-1.5">
+                <li
+                  key={item}
+                  className="flex items-center gap-1.5 rounded-full px-2 py-1 transition duration-300 hover:bg-white/80 hover:text-ink-900 hover:shadow-card"
+                >
                   <Icon name="check" size={15} className="text-teal-600" />
                   {item}
                 </li>
@@ -98,14 +124,19 @@ export default function HomePage() {
             </ul>
           </div>
 
-          <img
-            src="/illustrations/hero-famille.svg"
-            alt="Une maison entourée de proches"
-            width={520}
-            height={400}
-            decoding="async"
-            className="mx-auto w-full max-w-md rounded-[2rem] shadow-float lg:max-w-none"
-          />
+          {/* Deux animations distinctes : l'apparition sur l'enveloppe, la
+              respiration sur l'image. Les déclarer sur le même élément se
+              neutraliserait, `animation` étant un raccourci. */}
+          <div className="reveal mx-auto w-full max-w-md lg:max-w-none" style={{ animationDelay: "120ms" }}>
+            <img
+              src="/illustrations/hero-famille.svg"
+              alt="Une maison entourée de proches"
+              width={520}
+              height={400}
+              decoding="async"
+              className="animate-float w-full rounded-[2rem] shadow-float"
+            />
+          </div>
         </div>
       </section>
 
@@ -161,12 +192,19 @@ export default function HomePage() {
           </h2>
           <ol className="mt-6 grid gap-3 sm:grid-cols-3">
             {STEPS.map((step, index) => (
-              <li key={step.title} className="rounded-3xl bg-white/90 p-5 shadow-card">
+              <li
+                key={step.title}
+                className="group rounded-3xl bg-white/90 p-5 shadow-card transition duration-300 ease-out hover:-translate-y-1 hover:bg-white hover:shadow-lift motion-reduce:hover:translate-y-0"
+              >
                 <div className="flex items-center gap-3">
-                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-teal-700 text-sm font-bold text-white">
+                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-teal-700 text-sm font-bold text-white transition duration-300 group-hover:scale-110 group-hover:bg-teal-600">
                     {index + 1}
                   </span>
-                  <Icon name={step.icon} size={20} className="text-teal-700" />
+                  <Icon
+                    name={step.icon}
+                    size={20}
+                    className="text-teal-700 transition-transform duration-300 group-hover:-rotate-6"
+                  />
                 </div>
                 <h3 className="mt-3 text-base font-semibold text-ink-900">{step.title}</h3>
                 <p className="mt-1 text-sm leading-snug text-ink-600">{step.body}</p>
@@ -177,7 +215,7 @@ export default function HomePage() {
       </section>
 
       <section className="mx-auto w-full max-w-6xl px-4 py-10 pb-14">
-        <div className="rounded-[2rem] bg-gradient-to-br from-teal-700 via-teal-800 to-ink-900 px-6 py-8 text-white shadow-float sm:px-10">
+        <div className="sheen group relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-teal-700 via-teal-800 to-ink-900 px-6 py-8 text-white shadow-float transition-shadow duration-300 hover:shadow-lift sm:px-10">
           <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
             <div>
               <h2 className="text-2xl font-bold text-white">Besoin d'aide à domicile ?</h2>
