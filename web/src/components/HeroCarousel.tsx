@@ -88,7 +88,7 @@ export function HeroCarousel({ slides, ariaLabel }: Props) {
       onPointerUp={onPointerUp}
       onPointerCancel={() => (pointerStart.current = null)}
     >
-      <div className="relative aspect-[10/7] overflow-hidden">
+      <div className="relative aspect-square overflow-hidden">
         {slides.map((slide, position) => {
           const active = position === index;
           const crop = slide.cropIndex ?? position;
@@ -106,7 +106,7 @@ export function HeroCarousel({ slides, ariaLabel }: Props) {
                 src={slide.src}
                 alt={slide.alt}
                 width={864}
-                height={384}
+                height={576}
                 loading={position === 0 ? "eager" : "lazy"}
                 decoding="async"
                 draggable={false}

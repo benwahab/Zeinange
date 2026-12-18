@@ -10,37 +10,37 @@ const HERO_SLIDES: Slide[] = [
   {
     src: "/illustrations/services-accueil.webp",
     cropIndex: 0,
-    alt: "Un fauteuil confortable et une canne, pour l'accompagnement des personnes âgées",
+    alt: "Une aidante accompagne avec bienveillance une personne âgée",
     label: "Accompagnement des personnes âgées",
   },
   {
     src: "/illustrations/services-accueil.webp",
     cropIndex: 1,
-    alt: "Une présence au chevet d'une personne malade, garde-malade non médicale",
+    alt: "Une aidante accompagne un patient âgé à domicile",
     label: "Garde-malade non médicale",
   },
   {
     src: "/illustrations/services-accueil.webp",
     cropIndex: 2,
-    alt: "Un accompagnement avant et après l'accouchement",
+    alt: "Une professionnelle accompagne une femme enceinte",
     label: "Accompagnement périnatal",
   },
   {
     src: "/illustrations/services-accueil.webp",
     cropIndex: 3,
-    alt: "Du soutien auprès d'une jeune maman et de son nourrisson",
+    alt: "Une mère africaine tient son bébé dans ses bras",
     label: "Maternité et petite enfance",
   },
   {
     src: "/illustrations/services-accueil.webp",
     cropIndex: 4,
-    alt: "De l'aide concrète au domicile, pour le quotidien et le bien-être",
+    alt: "Une intervenante effectue des tâches ménagères à domicile",
     label: "Aide à domicile et bien-être",
   },
   {
     src: "/illustrations/services-accueil.webp",
     cropIndex: 5,
-    alt: "Une présence de sécurité au domicile, sur une mission définie",
+    alt: "Un agent de sécurité assure une présence à domicile",
     label: "Agent de sécurité à domicile",
   },
 ];
