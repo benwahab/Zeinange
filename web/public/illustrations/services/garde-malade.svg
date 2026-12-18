@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 840" role="img" aria-label="Lit préparé, lampe de chevet et plante">
+  <defs>
+    <linearGradient id="w22" x1="0.1" y1="0" x2="0.7" y2="1">
+      <stop offset="0" stop-color="#fdfffe"/>
+      <stop offset="0.5" stop-color="#f0fdf8"/>
+      <stop offset="1" stop-color="#e2faf1"/>
+    </linearGradient>
+    <linearGradient id="f22" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#cdf2e7"/>
+      <stop offset="1" stop-color="#b1e9db"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="840" fill="url(#w22)"/>
+  <path d="M300.0 740 V340 a320.0 320.0 0 0 1 640 0 V740 Z" fill="#e6fbf4" opacity="0.85"/>
+  <path d="M300.0 740 V340 a320.0 320.0 0 0 1 640 0 V740 Z" fill="none" stroke="#0f766e" stroke-width="3" opacity="0.12"/>
+  <g transform="translate(180 250)" opacity="0.9">
+    <rect x="-86" y="-86" width="172" height="172" rx="86" fill="#ffffff" stroke="#0f766e" stroke-width="4" opacity="0.55"/>
+    <path d="M0 -86 V86 M-86 0 H86" stroke="#0f766e" stroke-width="4" opacity="0.28"/>
+  </g>
+  <path d="M0 740 H1200 V840 H0 Z" fill="url(#f22)"/>
+  <path d="M0 740 H1200" stroke="#0f766e" stroke-width="4" opacity="0.2"/><g transform="translate(560 806)">
+      <ellipse rx="380.0" ry="46.0" fill="#ffffff" opacity="0.75"/>
+      <ellipse rx="380.0" ry="46.0" fill="none" stroke="#2dd4bf" stroke-width="5" opacity="0.35"/>
+      <ellipse rx="354.0" ry="34.0" fill="none" stroke="#2dd4bf" stroke-width="4" opacity="0.22"/>
+    </g><g transform="translate(400 740) scale(1.05)">
+      <ellipse cx="0" cy="12" rx="290" ry="26" fill="#115e59" opacity="0.14"/>
+      <rect x="-306" y="-336" width="104" height="336" rx="40" fill="#f5e0c3" stroke="#0f766e" stroke-width="20"/>
+      <rect x="-300" y="-140" width="600" height="140" rx="26" fill="#ffffff" stroke="#0f766e" stroke-width="20"/>
+      <rect x="-286" y="-196" width="572" height="62" rx="22" fill="#ccfbf1" stroke="#0f766e" stroke-width="18"/>
+      <rect x="-252" y="-252" width="168" height="66" rx="30" fill="#ffffff" stroke="#0f766e" stroke-width="16"/>
+      <path d="M-60 -196 q170 -14 330 0 v62 h-330 Z" fill="#7defd8" stroke="#0f766e" stroke-width="18" stroke-linejoin="round"/>
+      <g stroke="#115e59" stroke-width="20" stroke-linecap="round">
+        <path d="M-268 0 v30"/><path d="M262 0 v30"/>
+      </g>
+    </g><g transform="translate(960 740) scale(1.1)">
+      <ellipse cx="0" cy="6" rx="70" ry="13" fill="#115e59" opacity="0.13"/>
+      <rect x="-66" y="-20" width="132" height="20" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="13"/>
+      <path d="M-44 0 v56 M44 0 v56" stroke="#115e59" stroke-width="13" stroke-linecap="round"/>
+      <g transform="translate(0 -20)">
+        <path d="M0 0 v-58" stroke="#115e59" stroke-width="12" stroke-linecap="round"/>
+        <path d="M-46 -58 h92 l-16 -52 h-60 Z" fill="#f5e0c3" stroke="#0f766e" stroke-width="13" stroke-linejoin="round"/>
+      </g>
+    </g><g transform="translate(1120 740) scale(1.0)">
+      <ellipse cx="0" cy="4" rx="58" ry="12" fill="#115e59" opacity="0.15"/>
+      <path d="M-46 0 h92 l-14 96 h-64 Z" fill="#99f6e4" stroke="#0f766e" stroke-width="16" stroke-linejoin="round"/>
+      <path d="M-46 0 h92" stroke="#0f766e" stroke-width="16" stroke-linecap="round"/>
+      <g stroke="#115e59" stroke-width="14" fill="none" stroke-linecap="round">
+        <path d="M0 0 v-92"/>
+        <path d="M0 -48 q-60 -10 -74 -70 q62 -2 74 70 Z" fill="#2dd4bf" stroke="#0f766e" stroke-width="13"/>
+        <path d="M0 -66 q60 -12 76 -74 q-64 -2 -76 74 Z" fill="#99f6e4" stroke="#0f766e" stroke-width="13"/>
+        <path d="M0 -96 q-30 -22 -26 -58 q34 6 26 58 Z" fill="#ccfbf1" stroke="#0f766e" stroke-width="12"/>
+      </g>
+    </g>
+</svg>

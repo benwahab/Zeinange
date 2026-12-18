@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 840" role="img" aria-label="Berceau, mobile et peluche pour la petite enfance">
+  <defs>
+    <linearGradient id="w24" x1="0.1" y1="0" x2="0.7" y2="1">
+      <stop offset="0" stop-color="#fdfffe"/>
+      <stop offset="0.5" stop-color="#f0fdf8"/>
+      <stop offset="1" stop-color="#e2faf1"/>
+    </linearGradient>
+    <linearGradient id="f24" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#cdf2e7"/>
+      <stop offset="1" stop-color="#b1e9db"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="840" fill="url(#w24)"/>
+  <path d="M240.0 740 V340 a300.0 300.0 0 0 1 600 0 V740 Z" fill="#e6fbf4" opacity="0.85"/>
+  <path d="M240.0 740 V340 a300.0 300.0 0 0 1 600 0 V740 Z" fill="none" stroke="#0f766e" stroke-width="3" opacity="0.12"/>
+  <g transform="translate(1020 250)" opacity="0.9">
+    <rect x="-86" y="-86" width="172" height="172" rx="86" fill="#ffffff" stroke="#0f766e" stroke-width="4" opacity="0.55"/>
+    <path d="M0 -86 V86 M-86 0 H86" stroke="#0f766e" stroke-width="4" opacity="0.28"/>
+  </g>
+  <path d="M0 740 H1200 V840 H0 Z" fill="url(#f24)"/>
+  <path d="M0 740 H1200" stroke="#0f766e" stroke-width="4" opacity="0.2"/><g transform="translate(540 806)">
+      <ellipse rx="340.0" ry="45.0" fill="#ffffff" opacity="0.75"/>
+      <ellipse rx="340.0" ry="45.0" fill="none" stroke="#2dd4bf" stroke-width="5" opacity="0.35"/>
+      <ellipse rx="314.0" ry="33.0" fill="none" stroke="#2dd4bf" stroke-width="4" opacity="0.22"/>
+    </g><g transform="translate(470 740) scale(1.15)">
+      <ellipse cx="0" cy="6" rx="150" ry="18" fill="#115e59" opacity="0.14"/>
+      <path d="M-150 -104 h300 q-12 122 -150 122 q-138 0 -150 -122 Z" fill="#f5e0c3" stroke="#0f766e" stroke-width="20" stroke-linejoin="round"/>
+      <path d="M-170 -132 h340" stroke="#0f766e" stroke-width="20" stroke-linecap="round"/>
+      <path d="M-96 -104 v96 M-48 -104 v110 M0 -104 v118 M48 -104 v110 M96 -104 v96" stroke="#0f766e" stroke-width="7" opacity="0.3"/>
+      <path d="M-110 18 v40 M110 18 v40" stroke="#115e59" stroke-width="16" stroke-linecap="round"/>
+    </g><g transform="translate(470 470) scale(1.35)">
+      <path d="M0 0 V-120" stroke="#0f766e" stroke-width="10" stroke-linecap="round"/>
+      <path d="M-70 -120 h140" stroke="#0f766e" stroke-width="10" stroke-linecap="round"/>
+      <path d="M-70 -120 v34 M0 -120 v48 M70 -120 v34" stroke="#0f766e" stroke-width="8" opacity="0.5"/>
+      <circle cx="-70" cy="-80" r="16" fill="#2dd4bf" opacity="0.8"/>
+      <path d="M0 -66 l14 22 h-28 Z" fill="#99f6e4" stroke="#0f766e" stroke-width="8" stroke-linejoin="round"/>
+      <rect x="56" y="-96" width="28" height="28" rx="8" fill="#ccfbf1" stroke="#0f766e" stroke-width="8"/>
+    </g><g transform="translate(790 706) scale(1.05)">
+      <circle r="34" fill="#f5e0c3" stroke="#0f766e" stroke-width="12"/>
+      <circle cx="-12" cy="-8" r="5" fill="#115e59"/>
+      <circle cx="12" cy="-8" r="5" fill="#115e59"/>
+      <path d="M-10 8 q10 8 20 0" fill="none" stroke="#115e59" stroke-width="6" stroke-linecap="round"/>
+      <circle cx="-30" cy="-30" r="12" fill="#e8cba6"/>
+      <circle cx="30" cy="-30" r="12" fill="#e8cba6"/>
+    </g><g transform="translate(1010 740) scale(1.15)">
+      <ellipse cx="0" cy="4" rx="58" ry="12" fill="#115e59" opacity="0.15"/>
+      <path d="M-46 0 h92 l-14 96 h-64 Z" fill="#99f6e4" stroke="#0f766e" stroke-width="16" stroke-linejoin="round"/>
+      <path d="M-46 0 h92" stroke="#0f766e" stroke-width="16" stroke-linecap="round"/>
+      <g stroke="#115e59" stroke-width="14" fill="none" stroke-linecap="round">
+        <path d="M0 0 v-92"/>
+        <path d="M0 -48 q-60 -10 -74 -70 q62 -2 74 70 Z" fill="#2dd4bf" stroke="#0f766e" stroke-width="13"/>
+        <path d="M0 -66 q60 -12 76 -74 q-64 -2 -76 74 Z" fill="#99f6e4" stroke="#0f766e" stroke-width="13"/>
+        <path d="M0 -96 q-30 -22 -26 -58 q34 6 26 58 Z" fill="#ccfbf1" stroke="#0f766e" stroke-width="12"/>
+      </g>
+    </g>
+</svg>

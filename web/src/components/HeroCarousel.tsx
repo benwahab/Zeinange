@@ -5,7 +5,6 @@ export type Slide = {
   src: string;
   alt: string;
   label: string;
-  cropIndex?: number;
 };
 
 const AUTOPLAY_MS = 5200;
@@ -73,7 +72,8 @@ export function HeroCarousel({ slides, ariaLabel }: Props) {
 
   return (
     <div
-      className="group/carousel relative overflow-hidden rounded-[2rem] bg-[#f2fdfb] shadow-float"
+      className="group/carousel relative w-full overflow-hidden rounded-[2rem] bg-[#f2fdfb] shadow-float"
+      style={{ paddingBottom: "70%" }}
       role="group"
       aria-roledescription="carrousel"
       aria-label={ariaLabel}
@@ -88,15 +88,11 @@ export function HeroCarousel({ slides, ariaLabel }: Props) {
       onPointerUp={onPointerUp}
       onPointerCancel={() => (pointerStart.current = null)}
     >
-      <div className="relative aspect-square overflow-hidden">
-        {slides.map((slide, position) => {
+      {slides.map((slide, position) => {
           const active = position === index;
-          const crop = slide.cropIndex ?? position;
-          const column = crop % 3;
-          const row = Math.floor(crop / 3);
           return (
             <figure
-              key={`${slide.src}-${position}`}
+              key={slide.src}
               aria-hidden={!active}
               className={`absolute inset-0 transition-[opacity,transform] duration-700 ease-out ${
                 active ? "scale-100 opacity-100" : "pointer-events-none scale-[1.04] opacity-0"
@@ -105,15 +101,16 @@ export function HeroCarousel({ slides, ariaLabel }: Props) {
               <img
                 src={slide.src}
                 alt={slide.alt}
-                width={864}
-                height={576}
+                width={1200}
+                height={840}
                 loading={position === 0 ? "eager" : "lazy"}
                 decoding="async"
                 draggable={false}
-                style={{ transform: `translate(-${column * 33.333333}%, -${row * 50}%)` }}
-                className="absolute left-0 top-0 h-[200%] w-[300%] max-w-none select-none object-fill"
+                className={`h-full w-full select-none object-cover transition-transform duration-[7000ms] ease-out motion-reduce:transition-none ${
+                  active ? "scale-[1.02]" : "scale-100"
+                }`}
               />
-              <figcaption className="pointer-events-none absolute inset-x-3 bottom-3 sm:inset-x-4 sm:bottom-4">
+              <figcaption className="pointer-events-none absolute inset-x-3 top-3 sm:inset-x-4 sm:top-4">
                 <span className="inline-flex items-center gap-2 rounded-full bg-white/92 px-3.5 py-2 text-xs font-semibold text-teal-900 shadow-card backdrop-blur-sm sm:text-sm">
                   <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-teal-600" aria-hidden="true" />
                   {slide.label}
@@ -122,7 +119,6 @@ export function HeroCarousel({ slides, ariaLabel }: Props) {
             </figure>
           );
         })}
-      </div>
 
       {slides.length > 1 && (
         <>

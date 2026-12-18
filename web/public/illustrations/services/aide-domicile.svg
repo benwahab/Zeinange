@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 840" role="img" aria-label="Plan de travail rangé, panier de linge et balai">
+  <defs>
+    <linearGradient id="w25" x1="0.1" y1="0" x2="0.7" y2="1">
+      <stop offset="0" stop-color="#fdfffe"/>
+      <stop offset="0.5" stop-color="#f0fdf8"/>
+      <stop offset="1" stop-color="#e2faf1"/>
+    </linearGradient>
+    <linearGradient id="f25" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#cdf2e7"/>
+      <stop offset="1" stop-color="#b1e9db"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="840" fill="url(#w25)"/>
+  <path d="M260.0 740 V340 a300.0 300.0 0 0 1 600 0 V740 Z" fill="#e6fbf4" opacity="0.85"/>
+  <path d="M260.0 740 V340 a300.0 300.0 0 0 1 600 0 V740 Z" fill="none" stroke="#0f766e" stroke-width="3" opacity="0.12"/>
+  <g transform="translate(1020 250)" opacity="0.9">
+    <rect x="-86" y="-86" width="172" height="172" rx="86" fill="#ffffff" stroke="#0f766e" stroke-width="4" opacity="0.55"/>
+    <path d="M0 -86 V86 M-86 0 H86" stroke="#0f766e" stroke-width="4" opacity="0.28"/>
+  </g>
+  <path d="M0 740 H1200 V840 H0 Z" fill="url(#f25)"/>
+  <path d="M0 740 H1200" stroke="#0f766e" stroke-width="4" opacity="0.2"/><g transform="translate(560 808)">
+      <ellipse rx="380.0" ry="45.0" fill="#ffffff" opacity="0.75"/>
+      <ellipse rx="380.0" ry="45.0" fill="none" stroke="#2dd4bf" stroke-width="5" opacity="0.35"/>
+      <ellipse rx="354.0" ry="33.0" fill="none" stroke="#2dd4bf" stroke-width="4" opacity="0.22"/>
+    </g><g transform="translate(520 740) scale(1.15)">
+      <ellipse cx="0" cy="8" rx="240" ry="20" fill="#115e59" opacity="0.13"/>
+      <rect x="-240" y="-104" width="480" height="104" rx="24" fill="#f5e0c3" stroke="#0f766e" stroke-width="20"/>
+      <rect x="-244" y="-124" width="488" height="30" rx="15" fill="#ffffff" stroke="#0f766e" stroke-width="16"/>
+      <path d="M-120 -104 v104 M60 -104 v104" stroke="#0f766e" stroke-width="10" opacity="0.25"/>
+      <circle cx="-176" cy="-52" r="7" fill="#0f766e" stroke-width="10"/>
+      <circle cx="112" cy="-52" r="7" fill="#0f766e" stroke-width="10"/>
+    </g><g transform="translate(352 600) scale(1.15)">
+      <rect x="-26" y="-84" width="52" height="84" rx="16" fill="#99f6e4" stroke="#0f766e" stroke-width="12"/>
+      <rect x="-30" y="-96" width="60" height="18" rx="9" fill="#ffffff" stroke="#0f766e" stroke-width="10"/>
+    </g><g transform="translate(424 600) scale(0.95)">
+      <rect x="-26" y="-84" width="52" height="84" rx="16" fill="#ccfbf1" stroke="#0f766e" stroke-width="12"/>
+      <rect x="-30" y="-96" width="60" height="18" rx="9" fill="#ffffff" stroke="#0f766e" stroke-width="10"/>
+    </g><g transform="translate(900 740) scale(1.05)">
+      <ellipse cx="0" cy="6" rx="90" ry="14" fill="#115e59" opacity="0.13"/>
+      <path d="M-84 -96 h168 l-18 96 h-132 Z" fill="#f5e0c3" stroke="#0f766e" stroke-width="18" stroke-linejoin="round"/>
+      <path d="M-84 -96 q84 -44 168 0" fill="none" stroke="#0f766e" stroke-width="14" stroke-linecap="round"/>
+      <path d="M-40 -92 l6 90 M0 -92 v90 M40 -92 l-6 90" stroke="#0f766e" stroke-width="7" opacity="0.3"/>
+    </g><g transform="translate(1080 740) scale(0.95) rotate(-12)">
+      <ellipse cx="0" cy="6" rx="54" ry="12" fill="#115e59" opacity="0.13"/>
+      <path d="M0 0 V-330" stroke="#115e59" stroke-width="18" stroke-linecap="round"/>
+      <path d="M-52 0 h104 l-18 58 h-68 Z" fill="#2dd4bf" stroke="#0f766e" stroke-width="14" stroke-linejoin="round"/>
+      <path d="M-30 8 v46 M0 8 v50 M30 8 v46" stroke="#0f766e" stroke-width="7" opacity="0.4"/>
+    </g>
+</svg>

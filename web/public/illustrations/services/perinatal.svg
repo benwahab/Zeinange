@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 840" role="img" aria-label="Fauteuil, table basse et cœur, pour l'accompagnement périnatal">
+  <defs>
+    <linearGradient id="w23" x1="0.1" y1="0" x2="0.7" y2="1">
+      <stop offset="0" stop-color="#fdfffe"/>
+      <stop offset="0.5" stop-color="#f0fdf8"/>
+      <stop offset="1" stop-color="#e2faf1"/>
+    </linearGradient>
+    <linearGradient id="f23" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#cdf2e7"/>
+      <stop offset="1" stop-color="#b1e9db"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="840" fill="url(#w23)"/>
+  <path d="M260.0 740 V340 a300.0 300.0 0 0 1 600 0 V740 Z" fill="#e6fbf4" opacity="0.85"/>
+  <path d="M260.0 740 V340 a300.0 300.0 0 0 1 600 0 V740 Z" fill="none" stroke="#0f766e" stroke-width="3" opacity="0.12"/>
+  <g transform="translate(1020 250)" opacity="0.9">
+    <rect x="-86" y="-86" width="172" height="172" rx="86" fill="#ffffff" stroke="#0f766e" stroke-width="4" opacity="0.55"/>
+    <path d="M0 -86 V86 M-86 0 H86" stroke="#0f766e" stroke-width="4" opacity="0.28"/>
+  </g>
+  <path d="M0 740 H1200 V840 H0 Z" fill="url(#f23)"/>
+  <path d="M0 740 H1200" stroke="#0f766e" stroke-width="4" opacity="0.2"/><g transform="translate(540 800)">
+      <ellipse rx="330.0" ry="44.0" fill="#ffffff" opacity="0.75"/>
+      <ellipse rx="330.0" ry="44.0" fill="none" stroke="#2dd4bf" stroke-width="5" opacity="0.35"/>
+      <ellipse rx="304.0" ry="32.0" fill="none" stroke="#2dd4bf" stroke-width="4" opacity="0.22"/>
+    </g><g transform="translate(480 740) scale(1.15)">
+      <ellipse cx="0" cy="8" rx="168" ry="24" fill="#115e59" opacity="0.14"/>
+      <rect x="-130" y="-250" width="260" height="250" rx="60" fill="#f5e0c3" stroke="#0f766e" stroke-width="20"/>
+      <rect x="-98" y="-214" width="196" height="96" rx="40" fill="#e8cba6" opacity="0.5"/>
+      <path d="M-168 -96 h336 a30 30 0 0 1 30 30 v66 h-396 v-66 a30 30 0 0 1 30 -30 Z" fill="#f5e0c3" stroke="#0f766e" stroke-width="20" stroke-linejoin="round"/>
+      <rect x="-140" y="-84" width="280" height="34" rx="17" fill="#ffffff" opacity="0.55"/>
+      <g stroke="#115e59" stroke-width="20" stroke-linecap="round">
+        <path d="M-132 0 v20"/><path d="M132 0 v20"/>
+      </g>
+    </g><g transform="translate(820 740) scale(1.1)">
+      <ellipse cx="0" cy="6" rx="84" ry="14" fill="#115e59" opacity="0.13"/>
+      <rect x="-80" y="-22" width="160" height="22" rx="11" fill="#ffffff" stroke="#0f766e" stroke-width="14"/>
+      <path d="M-52 0 v54 M52 0 v54" stroke="#115e59" stroke-width="14" stroke-linecap="round"/>
+      <path d="M-64 54 h24 M40 54 h24" stroke="#115e59" stroke-width="12" stroke-linecap="round"/>
+    </g><g transform="translate(820 714) scale(1.0)">
+      <path d="M-24 -44 h48 l-7 44 h-34 Z" fill="#ffffff" stroke="#0f766e" stroke-width="11" stroke-linejoin="round"/>
+      <path d="M24 -36 q20 8 0 22" fill="none" stroke="#0f766e" stroke-width="10" stroke-linecap="round"/>
+      <path d="M-30 -50 h60" stroke="#0f766e" stroke-width="9" stroke-linecap="round" opacity="0.4"/>
+    </g><g transform="translate(1050 740) scale(1.15)">
+      <ellipse cx="0" cy="4" rx="58" ry="12" fill="#115e59" opacity="0.15"/>
+      <path d="M-46 0 h92 l-14 96 h-64 Z" fill="#99f6e4" stroke="#0f766e" stroke-width="16" stroke-linejoin="round"/>
+      <path d="M-46 0 h92" stroke="#0f766e" stroke-width="16" stroke-linecap="round"/>
+      <g stroke="#115e59" stroke-width="14" fill="none" stroke-linecap="round">
+        <path d="M0 0 v-92"/>
+        <path d="M0 -48 q-60 -10 -74 -70 q62 -2 74 70 Z" fill="#2dd4bf" stroke="#0f766e" stroke-width="13"/>
+        <path d="M0 -66 q60 -12 76 -74 q-64 -2 -76 74 Z" fill="#99f6e4" stroke="#0f766e" stroke-width="13"/>
+        <path d="M0 -96 q-30 -22 -26 -58 q34 6 26 58 Z" fill="#ccfbf1" stroke="#0f766e" stroke-width="12"/>
+      </g>
+    </g><g transform="translate(505 398) scale(0.78)">
+      <path d="M0 -40 C0 -78 52 -78 52 -28 C52 12 0 56 0 56 C0 56 -52 12 -52 -28 C-52 -78 0 -78 0 -40 Z" fill="#2dd4bf" opacity="0.55"/>
+    </g>
+</svg>

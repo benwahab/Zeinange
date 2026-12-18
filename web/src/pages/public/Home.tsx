@@ -8,39 +8,33 @@ import { HeroCarousel, type Slide } from "../../components/HeroCarousel";
 
 const HERO_SLIDES: Slide[] = [
   {
-    src: "/illustrations/services-accueil.webp",
-    cropIndex: 0,
-    alt: "Une aidante accompagne avec bienveillance une personne âgée",
+    src: "/illustrations/services/personnes-agees.svg",
+    alt: "Un fauteuil confortable, une canne posée à côté et une tasse sur une table basse",
     label: "Accompagnement des personnes âgées",
   },
   {
-    src: "/illustrations/services-accueil.webp",
-    cropIndex: 1,
-    alt: "Une aidante accompagne un patient âgé à domicile",
+    src: "/illustrations/services/garde-malade.svg",
+    alt: "Un lit préparé, une lampe de chevet allumée et une plante verte",
     label: "Garde-malade non médicale",
   },
   {
-    src: "/illustrations/services-accueil.webp",
-    cropIndex: 2,
-    alt: "Une professionnelle accompagne une femme enceinte",
+    src: "/illustrations/services/perinatal.svg",
+    alt: "Un fauteuil, une table basse et un cœur, pour l'accompagnement avant et après l'accouchement",
     label: "Accompagnement périnatal",
   },
   {
-    src: "/illustrations/services-accueil.webp",
-    cropIndex: 3,
-    alt: "Une mère africaine tient son bébé dans ses bras",
+    src: "/illustrations/services/maternite-petite-enfance.svg",
+    alt: "Un berceau en bois, un mobile suspendu et une peluche",
     label: "Maternité et petite enfance",
   },
   {
-    src: "/illustrations/services-accueil.webp",
-    cropIndex: 4,
-    alt: "Une intervenante effectue des tâches ménagères à domicile",
+    src: "/illustrations/services/aide-domicile.svg",
+    alt: "Un plan de travail rangé avec ses pots, un panier de linge et un balai",
     label: "Aide à domicile et bien-être",
   },
   {
-    src: "/illustrations/services-accueil.webp",
-    cropIndex: 5,
-    alt: "Un agent de sécurité assure une présence à domicile",
+    src: "/illustrations/services/securite-domicile.svg",
+    alt: "Une maison protégée, un clavier d'alarme et un bouclier",
     label: "Agent de sécurité à domicile",
   },
 ];

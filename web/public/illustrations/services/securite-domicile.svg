@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 840" role="img" aria-label="Maison protégée, clavier d'alarme et bouclier">
+  <defs>
+    <linearGradient id="w26" x1="0.1" y1="0" x2="0.7" y2="1">
+      <stop offset="0" stop-color="#fdfffe"/>
+      <stop offset="0.5" stop-color="#f0fdf8"/>
+      <stop offset="1" stop-color="#e2faf1"/>
+    </linearGradient>
+    <linearGradient id="f26" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#cdf2e7"/>
+      <stop offset="1" stop-color="#b1e9db"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="840" fill="url(#w26)"/>
+  <path d="M170.0 740 V340 a290.0 290.0 0 0 1 580 0 V740 Z" fill="#e6fbf4" opacity="0.85"/>
+  <path d="M170.0 740 V340 a290.0 290.0 0 0 1 580 0 V740 Z" fill="none" stroke="#0f766e" stroke-width="3" opacity="0.12"/>
+  <g transform="translate(1040 250)" opacity="0.9">
+    <rect x="-86" y="-86" width="172" height="172" rx="86" fill="#ffffff" stroke="#0f766e" stroke-width="4" opacity="0.55"/>
+    <path d="M0 -86 V86 M-86 0 H86" stroke="#0f766e" stroke-width="4" opacity="0.28"/>
+  </g>
+  <path d="M0 740 H1200 V840 H0 Z" fill="url(#f26)"/>
+  <path d="M0 740 H1200" stroke="#0f766e" stroke-width="4" opacity="0.2"/><g transform="translate(980 740) scale(1.1)" opacity="0.9">
+      <path d="M-150 0 v-96 M-70 0 v-96 M10 0 v-96 M90 0 v-96 M170 0 v-96" stroke="#0f766e" stroke-width="12" stroke-linecap="round" opacity="0.35"/>
+      <path d="M-170 -58 h360" stroke="#0f766e" stroke-width="12" stroke-linecap="round" opacity="0.35"/>
+    </g><g transform="translate(440 740) scale(1.0)">
+      <ellipse cx="0" cy="12" rx="230" ry="26" fill="#115e59" opacity="0.14"/>
+      <path d="M-210 0 v-214 h420 v214 Z" fill="#ffffff" stroke="#0f766e" stroke-width="22" stroke-linejoin="round"/>
+      <path d="M-268 -204 L0 -404 L268 -204 Z" fill="#99f6e4" stroke="#0f766e" stroke-width="22" stroke-linejoin="round"/>
+      <rect x="-64" y="-140" width="128" height="140" rx="18" fill="#ccfbf1" stroke="#0f766e" stroke-width="18"/>
+      <circle cx="36" cy="-70" r="10" fill="#115e59"/>
+      <rect x="-176" y="-166" width="82" height="82" rx="16" fill="#e6fbf4" stroke="#0f766e" stroke-width="16"/>
+      <rect x="94" y="-166" width="82" height="82" rx="16" fill="#e6fbf4" stroke="#0f766e" stroke-width="16"/>
+    </g><g transform="translate(655 556) scale(1.0)">
+      <rect x="-46" y="-64" width="92" height="128" rx="18" fill="#ffffff" stroke="#0f766e" stroke-width="14"/>
+      <circle cx="0" cy="-28" r="14" fill="#2dd4bf" opacity="0.9"/>
+      <path d="M-26 4 h52 M-26 26 h52 M-26 48 h52" stroke="#0f766e" stroke-width="8" opacity="0.4"/>
+    </g><g transform="translate(1010 470) scale(0.66)">
+      <path d="M0 -140 L118 -92 V24 Q118 126 0 172 Q-118 126 -118 24 V-92 Z" fill="#ffffff" stroke="#0f766e" stroke-width="22" stroke-linejoin="round"/>
+      <path d="M-46 12 L-10 50 L52 -24" fill="none" stroke="#2dd4bf" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+</svg>
